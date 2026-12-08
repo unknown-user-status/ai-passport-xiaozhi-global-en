@@ -522,7 +522,7 @@ static void render(void) {
   if (X.page == CHAT && (X.view.phase == XZ_BOOT || X.view.phase == XZ_WELCOME)) {
     show_portrait(49);
     if (X.view.phase == XZ_WELCOME) {
-      center(text("Hi, I'm Xiaozhi from FoloToy", 14, 205, 212, &ui_font_title, XZ_UI_INK));
+      center(text("Hi, I'm Xiaozhi", 14, 205, 212, &ui_font_title, XZ_UI_INK));
       center(text("Short-press lower-right to set up Wi-Fi", 14, 234, 212, &ui_font_body, XZ_UI_MUTED));
       if (XZ_INSTALLER_ENTRY_ENABLED)
         center(text("Long-press lower-right to install plays via phone", 14, 252, 212, &ui_font_caption, XZ_UI_MUTED));
