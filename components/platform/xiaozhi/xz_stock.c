@@ -9,7 +9,7 @@
 
 typedef enum { SH, SZ, BJ, HK, US } market_t;
 static const char *const markets[] = {"SH", "SZ", "BJ", "HK", "US"};
-static const char *const labels[] = {"沪市", "深市", "北交所", "港股", "美股"};
+static const char *const labels[] = {"SSE", "SZSE", "BSE", "HKEX", "US"};
 
 typedef struct {
   market_t market;
@@ -61,7 +61,7 @@ enum { QUERY_FAILED, NEEDS_NAME, FOUND };
 static int resolve(const char *term, const char *filter, security_t *out, char *reply, size_t cap) {
   char escaped[160], url[252];
   if (!xz_url_encode(escaped, sizeof escaped, term)) {
-    snprintf(reply, cap, "请说股票简称或交易代码。");
+    snprintf(reply, cap, "Say a stock name or ticker.");
     return NEEDS_NAME;
   }
   snprintf(url, sizeof url, "https://searchapi.eastmoney.com/api/suggest/get?type=14&count=5&input=%s", escaped);
@@ -90,8 +90,8 @@ static int resolve(const char *term, const char *filter, security_t *out, char *
   }
   if (matches == 1) result = FOUND;
   else {
-    if (candidates) snprintf(reply, cap, "请确认要查哪一个，可说市场和代码。%s。", choices);
-    else snprintf(reply, cap, "没有找到匹配的股票或指数，请说市场和准确的名称或代码。");
+    if (candidates) snprintf(reply, cap, "Which one? Say the market and the code. %s.", choices);
+    else snprintf(reply, cap, "No matching stock or index. Say the market and the exact name or code.");
     result = NEEDS_NAME;
   }
 done:
@@ -100,13 +100,13 @@ done:
 }
 
 static const char *price_unit(const security_t *s, const cJSON *data) {
-  if (s->index) return "点";
+  if (s->index) return "pts";
   const char *currency = xz_arg_text(data, "f172");
-  if (!strcmp(currency, "USD")) return "美元";
-  if (!strcmp(currency, "HKD")) return "港元";
-  if (!strcmp(currency, "CNH")) return "离岸人民币元";
+  if (!strcmp(currency, "USD")) return "USD";
+  if (!strcmp(currency, "HKD")) return "HKD";
+  if (!strcmp(currency, "CNH")) return "CNH";
   if (!strcmp(currency, "CNY") || (s->market <= BJ && (!*currency || !strcmp(currency, "-"))))
-    return "人民币元";
+    return "CNY";
   return NULL;
 }
 
@@ -128,9 +128,9 @@ static bool format_quote(const security_t *s, const cJSON *root, char *reply, si
   if (!gmtime_r(&beijing, &local)) return false;
   char delta[48] = "";
   if (isfinite(change) && fabs(change) < 100000)
-    snprintf(delta, sizeof delta, "，涨跌幅 %+.2f%%", change);
-  snprintf(reply, cap, "东方财富%s，%s %s（%s）%.*f %s%s。行情更新时间为北京时间 %04d-%02d-%02d %02d:%02d，报价可能延时。",
-           now > (uint64_t)stamp + 86400 ? "历史报价" : "最近报价", labels[s->market],
+    snprintf(delta, sizeof delta, ", change %+.2f%%", change);
+  snprintf(reply, cap, "Eastmoney %s: %s %s (%s) %.*f %s%s. Updated %04d-%02d-%02d %02d:%02d Beijing time; quotes may be delayed.",
+           now > (uint64_t)stamp + 86400 ? "historical quote" : "latest quote", labels[s->market],
            name, s->code, (int)precision, price, unit, delta, local.tm_year + 1900,
            local.tm_mon + 1, local.tm_mday, local.tm_hour, local.tm_min);
   return true;
@@ -139,7 +139,7 @@ static bool format_quote(const security_t *s, const cJSON *root, char *reply, si
 bool xz_stock_query(const cJSON *args, char *reply, size_t cap) {
   const char *term = xz_arg_text(args, "security"), *filter = xz_arg_text(args, "market");
   if (!*term || !strcmp(term, "大盘") || !strcmp(term, "股市")) {
-    snprintf(reply, cap, "想看哪只股票或哪个指数？例如上证指数、深证成指或贵州茅台。");
+    snprintf(reply, cap, "Which stock or index would you like? For example a market index or a specific company.");
     return true;
   }
   if (!strcmp(term, "茅台")) term = "贵州茅台";
@@ -147,7 +147,7 @@ bool xz_stock_query(const cJSON *args, char *reply, size_t cap) {
   else if (!strcmp(term, "深成指")) term = "深证成指";
   // The same CSI 300 index is published by both exchanges.
   if (!strcmp(term, "沪深300") && (!*filter || !strcasecmp(filter, "CN"))) filter = "SH";
-  snprintf(reply, cap, "行情服务暂不可用，未取得可核对的报价，请稍后再查。");
+  snprintf(reply, cap, "Quote service unavailable. No verifiable quote right now; try again later.");
   security_t selected;
   int result = resolve(term, filter, &selected, reply, cap);
   if (result != FOUND) return result == NEEDS_NAME;

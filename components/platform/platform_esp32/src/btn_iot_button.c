@@ -154,7 +154,7 @@ void platform_button_cancel_deep_sleep(hal_button_t *b) {
 
 // 开机瞬间读一次 ADC,判当前被按住的按键索引(0上/1下/2确定),无/松开返回 -1。
 // 必须在 platform_create_button **之前**调用:iot_button 会占用 ADC_UNIT_1,这里用完即删。
-// 用途:产线自检的"上电按住确定键"触发(不碰电脑,直接在设备完成)。
+// 用途:产线自检的"Hold OK at power-on"触发(不碰电脑,直接在设备完成)。
 int platform_button_boot_index(const board_config_t *cfg) {
     adc_oneshot_unit_handle_t u = NULL;
     adc_oneshot_unit_init_cfg_t ic = { .unit_id = ADC_UNIT_1 };

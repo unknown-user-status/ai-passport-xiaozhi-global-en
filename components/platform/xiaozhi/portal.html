@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="zh-CN"><meta charset="utf-8">
+<html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
-<title>AI PASSPORT 连接网络</title>
+<title>AI PASSPORT - Connect to Wi-Fi</title>
 <style>
 *{box-sizing:border-box}[hidden]{display:none!important}html{color-scheme:dark}
 body{max-width:440px;margin:28px auto;padding:0 20px;background:#0e1512;color:#f3efe3;font:18px/1.6 system-ui}
@@ -34,33 +34,33 @@ header{display:flex;justify-content:space-between;align-items:center;border-bott
 @media(prefers-reduced-motion:reduce){.scan-dots i{animation:none;opacity:1;transform:none}}
 </style>
 <header><span class="identity"><span class="signal" aria-hidden="true">◉</span>AI Passport</span><span class="band">2.4 GHz</span></header>
-<h1>连接 Wi-Fi</h1>
-<div class="tabs" role="group" aria-label="添加网络方式"><button id="near" type="button" aria-pressed="true">附近网络</button><button id="manual" type="button" aria-pressed="false">手动添加网络</button></div>
+<h1>Connect to Wi-Fi</h1>
+<div class="tabs" role="group" aria-label="Add network method"><button id="near" type="button" aria-pressed="true">Nearby networks</button><button id="manual" type="button" aria-pressed="false">Add manually</button></div>
 <section id="near-panel">
-<button id="scan" class="secondary" type="button" aria-describedby="scan-progress"><span id="scan-label">重新扫描</span><span class="scan-dots" aria-hidden="true"><i></i><i></i><i></i></span></button>
-<small id="scan-progress" role="status" aria-live="polite" hidden>请稍候，也可手动添加网络。</small>
-<fieldset id="networks" aria-describedby="r" disabled><legend>Wi-Fi 网络</legend><div id="choices" aria-busy="true"></div></fieldset>
-<button id="resume" type="button" hidden>查看所选网络</button>
+<button id="scan" class="secondary" type="button" aria-describedby="scan-progress"><span id="scan-label">Rescan</span><span class="scan-dots" aria-hidden="true"><i></i><i></i><i></i></span></button>
+<small id="scan-progress" role="status" aria-live="polite" hidden>Please wait, or add a network manually.</small>
+<fieldset id="networks" aria-describedby="r" disabled><legend>Wi-Fi networks</legend><div id="choices" aria-busy="true"></div></fieldset>
+<button id="resume" type="button" hidden>View selected network</button>
 </section>
 <form id="manual-form" hidden novalidate>
-<label for="manual-name">网络名称（SSID）</label><input id="manual-name" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="输入完整的 Wi-Fi 名称"><small>隐藏网络也可连接。大小写和空格须与路由器一致。</small>
-<label id="manual-pw" for="manual-pass">Wi-Fi 密码<input id="manual-pass" type="password" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
-<div class="tools"><label><input id="manual-open" type="checkbox">无需密码</label><button id="show-pass" type="button" aria-pressed="false">显示密码</button></div>
-<button id="manual-connect" type="submit">连接网络</button></form>
-<button type="button" id="manual-check" class="secondary" hidden>检查连接结果</button>
+<label for="manual-name">Network name (SSID)</label><input id="manual-name" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Enter the full Wi-Fi name"><small>Hidden networks work too. Case and spaces must match the router.</small>
+<label id="manual-pw" for="manual-pass">Wi-Fi password<input id="manual-pass" type="password" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+<div class="tools"><label><input id="manual-open" type="checkbox">No password</label><button id="show-pass" type="button" aria-pressed="false">Show password</button></div>
+<button id="manual-connect" type="submit">Connect</button></form>
+<button type="button" id="manual-check" class="secondary" hidden>Check result</button>
 <p id="r" role="status" aria-live="polite"></p>
-<small>卡片会记住最近连成功的 5 个 Wi-Fi。家里、公司和手机热点各连一次，换地点后会自动尝试。密码只保存在这台设备上。休眠后按键唤醒，再连卡片热点。</small>
+<small>The card remembers the last 5 Wi-Fi networks it joined. Connect once each at home, work, and your phone hotspot; it retries automatically when you move. Passwords are stored only on this device. After sleep, press a key to wake, then rejoin the card's hotspot.</small>
 <dialog id="prompt" aria-labelledby="title" aria-describedby="ssid hint">
 <div class="sheet">
-<h2 id="title">连接 Wi-Fi</h2><p id="ssid"></p>
+<h2 id="title">Connect to Wi-Fi</h2><p id="ssid"></p>
 <form id="f" novalidate>
-<label id="pw" for="p">Wi-Fi 密码<input id="p" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="请输入 Wi-Fi 密码"></label>
+<label id="pw" for="p">Wi-Fi password<input id="p" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Enter the Wi-Fi password"></label>
 <p id="hint"></p>
-<button id="connect" type="submit">连接网络</button>
+<button id="connect" type="submit">Connect</button>
 </form>
 <p id="status" role="status" aria-live="polite"></p>
-<button id="check" class="secondary" type="button" hidden>检查连接结果</button>
-<button id="cancel" class="secondary" type="button">返回网络列表</button>
+<button id="check" class="secondary" type="button" hidden>Check result</button>
+<button id="cancel" class="secondary" type="button">Back to list</button>
 </div></dialog>
 <script>
 const form=document.getElementById('f'),networkField=document.getElementById('networks'),networkList=document.getElementById('choices'),password=document.getElementById('p'),passwordField=document.getElementById('pw'),scan=document.getElementById('scan'),connect=document.getElementById('connect'),result=document.getElementById('r'),prompt=document.getElementById('prompt'),ssid=document.getElementById('ssid'),hint=document.getElementById('hint'),status=document.getElementById('status'),cancel=document.getElementById('cancel'),resume=document.getElementById('resume'),check=document.getElementById('check');
@@ -71,11 +71,11 @@ function mode(next){
  if(attempt||connected)return;
  hand=next;near.setAttribute('aria-pressed',String(!hand));manual.setAttribute('aria-pressed',String(hand));
  byId('near-panel').hidden=hand;manualForm.hidden=!hand;
- message(hand||scanning?'':'请选择附近的 Wi-Fi。');selection();
+ message(hand||scanning?'':'Pick a nearby Wi-Fi.');selection();
  if(hand)nameInput.focus();
 }
 near.onclick=()=>mode(false);manual.onclick=()=>mode(true);openNet.onchange=()=>{if(openNet.checked)manualPass.value='';selection();};
-reveal.onclick=()=>{const show=manualPass.type==='password';manualPass.type=show?'text':'password';reveal.setAttribute('aria-pressed',String(show));reveal.textContent=show?'隐藏密码':'显示密码';};
+reveal.onclick=()=>{const show=manualPass.type==='password';manualPass.type=show?'text':'password';reveal.setAttribute('aria-pressed',String(show));reveal.textContent=show?'Hide password':'Show password';};
 function message(text){result.textContent=text;status.textContent=text;}
 function selected(){return networks.find(n=>n.id===selectedId);}
 function selection(){
@@ -83,14 +83,14 @@ function selection(){
  for(const choice of networkChoices){const on=choice.id===selectedId;choice.button.classList.toggle('selected',on);choice.button.setAttribute('aria-pressed',String(on));choice.button.disabled=locked;}
  passwordField.hidden=!n||!n.secure;password.disabled=locked||!n||!n.secure;password.required=!!n&&n.secure;
  networkField.hidden=!networks.length;networkField.disabled=locked||!networks.length;networkList.setAttribute('aria-busy',String(scanning));scan.disabled=locked;connect.disabled=locked||!n;
- byId('scan-progress').hidden=!scanning;scan.setAttribute('aria-busy',String(scanning));byId('scan-label').textContent=scanning?'正在查找附近的 2.4G 网络':'重新扫描';
+ byId('scan-progress').hidden=!scanning;scan.setAttribute('aria-busy',String(scanning));byId('scan-label').textContent=scanning?'Scanning for nearby 2.4G networks':'Rescan';
  resume.hidden=!n||prompt.open;check.hidden=!uncertain;check.disabled=false;
  near.disabled=manual.disabled=attempt||connected;
  nameInput.disabled=openNet.disabled=byId('manual-connect').disabled=attempt||connected;
  manualPass.disabled=attempt||connected||openNet.checked;byId('manual-pw').hidden=reveal.hidden=openNet.checked;byId('manual-check').hidden=!hand||!uncertain;
 }
 function openPrompt(){
- const n=selected();if(!n)return;ssid.textContent=n.ssid;hint.textContent=n.secure?'请输入路由器的 Wi-Fi 密码。':'此网络无需密码，点“连接网络”即可。';
+ const n=selected();if(!n)return;ssid.textContent=n.ssid;hint.textContent=n.secure?'Enter the router's Wi-Fi password.':'This network needs no password - just tap Connect.';
  if(!prompt.open)prompt.showModal();selection();if(n.secure&&!password.disabled)password.focus();else if(!connect.disabled)connect.focus();else cancel.focus();
 }
 prompt.onclose=selection;cancel.onclick=()=>prompt.close();resume.onclick=openPrompt;
@@ -98,7 +98,7 @@ function showNetworks(){
  networkList.replaceChildren();networkChoices=[];
  for(const n of networks){
   const button=document.createElement('button'),copy=document.createElement('span'),name=document.createElement('span'),note=document.createElement('span');
-  button.type='button';button.className='network';button.setAttribute('aria-haspopup','dialog');copy.className='network-copy';name.className='network-name';name.textContent=n.ssid;note.className='network-note';note.textContent=n.secure?'需要密码':'无需密码';
+  button.type='button';button.className='network';button.setAttribute('aria-haspopup','dialog');copy.className='network-copy';name.className='network-name';name.textContent=n.ssid;note.className='network-note';note.textContent=n.secure?'Password required':'No password';
   button.onclick=()=>{if(scanning||attempt||connected)return;if(selectedId!==n.id)password.value='';selectedId=n.id;message('');openPrompt();};
   copy.append(name,note);button.append(copy);networkList.append(button);networkChoices.push({button,id:n.id});
  }
@@ -117,14 +117,14 @@ async function refresh(force=true){
    if(data.scanning){if(Date.now()-began>=12000)throw Error('timeout');await new Promise(resolve=>setTimeout(resolve,350));if(token!==generation)return;}
   }while(data.scanning);
   if(!Array.isArray(data.networks))throw Error('networks');networks=data.networks.filter(n=>n&&typeof n.id==='string'&&typeof n.ssid==='string'&&typeof n.secure==='boolean');
-  if(!selected()){selectedId='';password.value='';}showNetworks();if(!hand)message(networks.length?'请点选一个 Wi-Fi 网络。':'未找到 2.4G Wi-Fi，请靠近路由器后重新扫描。');
- }catch(e){if(token===generation&&!hand)message('扫描失败，请确认手机仍连接设备热点，再点“重新扫描”。');}
+  if(!selected()){selectedId='';password.value='';}showNetworks();if(!hand)message(networks.length?'Tap a Wi-Fi network.':'No 2.4G Wi-Fi found. Move closer to the router and rescan.');
+ }catch(e){if(token===generation&&!hand)message('Scan failed. Make sure your phone is still on the device hotspot, then tap Rescan.');}
  finally{scanning=false;selection();}
 }
-function unknownResult(){uncertain=true;message('连接结果尚未确认。设备热点可能已关闭，请查看设备屏幕；若仍需配网，重新连接设备热点后检查连接结果。');selection();}
+function unknownResult(){uncertain=true;message('Result not confirmed yet. The device hotspot may have closed - check the device screen. To set up again, rejoin the hotspot and check the result.');selection();}
 function finishFailure(error){
  attempt=false;uncertain=false;
- const errors={auth:'连接失败，请检查 Wi-Fi 密码后重试。',not_found:hand?'未找到此网络，请核对名称、大小写和 2.4 GHz 频段后重试。':'未找到所选 Wi-Fi，请靠近路由器后重试。',timeout:'连接超时，请确认路由器可用后重试。',save_failed:'网络信息未能保存，请重试。',unknown:'连接未成功，请检查网络和密码后重试。'};
+ const errors={auth:'Connection failed. Check the Wi-Fi password and retry.',not_found:hand?'Network not found. Check the name, case, and 2.4 GHz band, then retry.':'Selected Wi-Fi not found. Move closer to the router and retry.',timeout:'Connection timed out. Make sure the router is available and retry.',save_failed:'Couldn't save the network. Please retry.',unknown:'Connection failed. Check the network and password, then retry.'};
  message(errors[error]||errors.unknown);selection();
 }
 async function poll(token){
@@ -132,11 +132,11 @@ async function poll(token){
  try{
   const response=await request('/wifi/status');if(!response.ok)throw Error('status');const data=await response.json();if(token!==generation)return;
   if(!['idle','connecting','connected','failed'].includes(data.state))throw Error('state');failures=0;
-  if(data.state==='connected'){attempt=false;connected=true;uncertain=false;message('Wi-Fi 已连接并保存，设备热点即将关闭。请查看设备屏幕，完成小智绑定和智能体设置。');selection();return;}
+  if(data.state==='connected'){attempt=false;connected=true;uncertain=false;message('Wi-Fi connected and saved. The device hotspot will close - check the device screen to finish Xiaozhi binding and agent setup.');selection();return;}
   if(data.state==='failed'){finishFailure(data.error);return;}
-  if(data.state==='idle'){attempt=false;uncertain=false;message('设备当前没有进行连接，请点“连接网络”重试。');selection();return;}
-  uncertain=false;message('设备正在连接 Wi-Fi，请稍候…');
- }catch(e){if(token!==generation)return;if(++failures>=3){unknownResult();return;}message('正在确认连接结果，请保持连接设备热点…');}
+  if(data.state==='idle'){attempt=false;uncertain=false;message('The device isn't connecting. Tap Connect to retry.');selection();return;}
+  uncertain=false;message('The device is connecting to Wi-Fi, please wait...');
+ }catch(e){if(token!==generation)return;if(++failures>=3){unknownResult();return;}message('Confirming the result, stay on the device hotspot...');}
  if(Date.now()-started>=60000){unknownResult();return;}
  selection();pollTimer=setTimeout(()=>poll(token),1000);
 }
@@ -145,14 +145,14 @@ byId('manual-check').onclick=check.onclick;
 form.onsubmit=manualForm.onsubmit=async(e)=>{
  e.preventDefault();if((!hand&&scanning)||attempt||connected)return;const n=hand?{ssid:nameInput.value,secure:!openNet.checked}:selected();if(!n)return;
  const encoder=new TextEncoder(),bytes=encoder.encode(n.ssid).length;
- if(hand&&(!bytes||bytes>32||n.ssid.includes('\0'))){message('网络名称需要 1–32 个 UTF-8 字节，请检查后重试。');nameInput.focus();return;}
+ if(hand&&(!bytes||bytes>32||n.ssid.includes('\0'))){message('The name must be 1-32 UTF-8 bytes. Check and retry.');nameInput.focus();return;}
  const pass=hand?manualPass:password;
  const value=n.secure?pass.value:'',length=new TextEncoder().encode(value).length;
- if(n.secure&&(length<8||length>63)){message('密码需要 8–63 字节，请检查后重试。');pass.focus();return;}
- attempt=true;uncertain=false;failures=0;started=Date.now();const token=++generation;clearTimeout(pollTimer);selection();message('正在提交连接请求…');
+ if(n.secure&&(length<8||length>63)){message('The password must be 8-63 bytes. Check and retry.');pass.focus();return;}
+ attempt=true;uncertain=false;failures=0;started=Date.now();const token=++generation;clearTimeout(pollTimer);selection();message('Submitting connection request...');
  try{
   const response=await request('/wifi',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(hand?{ssid:n.ssid,password:value}:{ssid_hex:n.id,password:value})});if(token!==generation)return;
-  if(response.status===400){attempt=false;message('网络或密码格式无效，请检查后重试。');selection();return;}
+  if(response.status===400){attempt=false;message('Network or password format is invalid. Check and retry.');selection();return;}
   if(response.status!==202&&response.status!==409){unknownResult();return;}
  }catch(e){if(token!==generation)return;}
  // A lost POST response can still mean the device accepted the request. Ask for actual state.

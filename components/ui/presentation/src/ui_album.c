@@ -41,8 +41,8 @@ static void selected_style(void) {
 static void show_menu(void) {
     A.selected = 0;
     A.panel = ui_theme_panel(A.owner, 16, 92, 208, 150, false);
-    ui_theme_text(A.panel, "相册", 16, 12, 174, &ui_font_title, UI_INK);
-    const char *labels[] = {"返回首页", "取消"};
+    ui_theme_text(A.panel, "Album", 16, 12, 174, &ui_font_title, UI_INK);
+    const char *labels[] = {"Back to home", "Cancel"};
     for (unsigned i = 0; i < 2; ++i) {
         A.options[i] = ui_theme_panel(A.panel, 14, 48 + i * 45, 180, 37, i == 0);
         lv_obj_t *label = ui_theme_text(A.options[i], labels[i], 10, 7, 156, &ui_font_body, UI_INK);
@@ -54,11 +54,11 @@ void ui_album_no_photo(void *home) {
     if (!home) home = lv_screen_active();
     attach(home, ALBUM_NOTICE);
     A.panel = ui_theme_panel(home, 16, 84, 208, 162, false);
-    ui_theme_text(A.panel, "相册", 16, 12, 174, &ui_font_title, UI_INK);
-    lv_obj_t *message = ui_theme_text(A.panel, "暂无照片，请通过小程序上传", 16, 48, 174, &ui_font_body, UI_INK);
+    ui_theme_text(A.panel, "Album", 16, 12, 174, &ui_font_title, UI_INK);
+    lv_obj_t *message = ui_theme_text(A.panel, "No photos yet. Upload via the mini-app.", 16, 48, 174, &ui_font_body, UI_INK);
     lv_obj_set_style_text_align(message, LV_TEXT_ALIGN_CENTER, 0);
     lv_obj_t *button = ui_theme_panel(A.panel, 24, 112, 160, 35, true);
-    lv_obj_t *label = ui_theme_text(button, "知道了", 8, 6, 144, &ui_font_body, UI_INK);
+    lv_obj_t *label = ui_theme_text(button, "Got it", 8, 6, 144, &ui_font_body, UI_INK);
     lv_obj_set_style_text_align(label, LV_TEXT_ALIGN_CENTER, 0);
 }
 ui_album_action_t ui_album_button(int index, ui_album_event_t event) {

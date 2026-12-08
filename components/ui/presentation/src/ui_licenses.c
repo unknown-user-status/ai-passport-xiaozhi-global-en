@@ -195,14 +195,14 @@ static void open_deferred(void *unused) {
     L.page = 1;
     L.group = lv_group_create(); lv_group_set_default(L.group); lv_group_set_wrap(L.group, true);
     L.screen = ui_theme_screen();
-    ui_theme_text(L.screen, "字体授权", 12, 13, 126, &ui_font_title, UI_INK);
+    ui_theme_text(L.screen, "Font licenses", 12, 13, 126, &ui_font_title, UI_INK);
     L.counter = ui_theme_text(L.screen, "", 138, 16, 90, &ui_font_caption, UI_MUTED);
     lv_obj_set_style_text_align(L.counter, LV_TEXT_ALIGN_RIGHT, 0);
     L.body = ui_theme_text(L.screen, "", 12, 48, BODY_WIDTH, &ui_font_caption, UI_INK);
     lv_obj_set_style_text_line_space(L.body, LINE_SPACE, 0); lv_obj_set_height(L.body, BODY_HEIGHT);
-    lv_obj_t *hint = ui_theme_text(L.screen, "上下选择 · 确定", 12, 262, 216, &ui_font_caption, UI_MUTED);
+    lv_obj_t *hint = ui_theme_text(L.screen, "Up/Down select - OK", 12, 262, 216, &ui_font_caption, UI_MUTED);
     lv_obj_set_style_text_align(hint, LV_TEXT_ALIGN_CENTER, 0);
-    L.buttons[0] = button("上一页", 0); L.buttons[1] = button("下一页", 1); L.buttons[2] = button("返回", 2);
+    L.buttons[0] = button("Previous", 0); L.buttons[1] = button("Next", 1); L.buttons[2] = button("Back", 2);
     show_page(); lv_group_focus_obj(L.buttons[L.pages > 1 ? 1 : 2]);
     move_inputs(L.previous_group, L.group); lv_screen_load(L.screen);
 }

@@ -1,5 +1,5 @@
 // components/platform/platform_esp32/src/identity_nvs.c —— hal_identity 的 NVS 实现
-// 独立 cardid 分区,与系统 nvs 物理隔离:任何"恢复出厂设置"擦的是 nvs,碰不到身份。
+// 独立 cardid 分区,与系统 nvs 物理隔离:任何"Factory reset"擦的是 nvs,碰不到身份。
 #include "platform/platform_factory.h"
 #include "hal/hal_identity.h"
 #include "hal/hal_identity_provision.h"

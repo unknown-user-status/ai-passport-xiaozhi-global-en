@@ -19,13 +19,13 @@ LV_FONT_DECLARE(lv_font_cn_24);
 
 typedef struct { const char *name; uint32_t color; bool panda; } pet_def_t;
 static const pet_def_t PETS[] = {
-    { "宠物",       0x00E5FF, false },  // 0 兜底
-    { "TRAE宝",     0x00E5FF, false },  // 1
-    { "向日葵小葵", 0xFFC24D, false },  // 2
-    { "旅伴博博",   0xFF9A2E, false },  // 3
-    { "仙人掌刺刺", 0x39C066, false },  // 4
-    { "泰迪熊乐乐", 0xB07A3C, false },  // 5
-    { "熊猫萌萌",   0xE8E8E8, true  },  // 6
+    { "Pet",       0x00E5FF, false },  // 0 兜底
+    { "TRAE Bao",     0x00E5FF, false },  // 1
+    { "Sunny the Sunflower", 0xFFC24D, false },  // 2
+    { "Bobo the Travel Buddy",   0xFF9A2E, false },  // 3
+    { "Spike the Cactus", 0x39C066, false },  // 4
+    { "Lele the Teddy", 0xB07A3C, false },  // 5
+    { "Mengmeng the Panda",   0xE8E8E8, true  },  // 6
 };
 #define PET_N ((int)(sizeof(PETS)/sizeof(PETS[0])))
 
@@ -99,7 +99,7 @@ void ui_pet_open(uint8_t type, bool reveal, ui_pet_exit_cb_t on_exit, void *user
     lv_obj_remove_flag(S.scr, LV_OBJ_FLAG_SCROLLABLE);
 
     lv_obj_t *title = lv_label_create(S.scr);
-    lv_label_set_text(title, "我的宠物");
+    lv_label_set_text(title, "My pet");
     lv_obj_set_style_text_font(title, &lv_font_cn_24, 0);
     lv_obj_set_style_text_color(title, WHITE, 0);
     lv_obj_align(title, LV_ALIGN_TOP_MID, 0, 16);
@@ -131,7 +131,7 @@ void ui_pet_open(uint8_t type, bool reveal, ui_pet_exit_cb_t on_exit, void *user
     lv_obj_align(S.name, LV_ALIGN_CENTER, 0, 110);
 
     S.hint = lv_label_create(S.scr);
-    lv_label_set_text(S.hint, "长按确定键退出");
+    lv_label_set_text(S.hint, "Hold OK to exit");
     lv_obj_set_style_text_font(S.hint, &lv_font_cn_16, 0);
     lv_obj_set_style_text_color(S.hint, GRAY, 0);
     lv_obj_align(S.hint, LV_ALIGN_BOTTOM_MID, 0, -14);

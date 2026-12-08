@@ -1,27 +1,27 @@
 #include "services/bobo_content.h"
 
 // Original imagined exhibits. These observations do not identify real museum objects.
-const char *const bobo_destinations[] = {"纹样小馆", "造物小馆", "自然小馆"};
-const char *const bobo_tools[] = {"轻装出发", "速写本", "观察镜"};
-const char *const bobo_item_names[] = {"水壶", "小毛巾", "点心", "速写本", "观察镜"};
+const char *const bobo_destinations[] = {"Patterns Gallery", "Makings Gallery", "Nature Gallery"};
+const char *const bobo_tools[] = {"Travel light", "Sketchbook", "Magnifier"};
+const char *const bobo_item_names[] = {"Water bottle", "Small towel", "Snack", "Sketchbook", "Magnifier"};
 const bobo_card_text_t bobo_cards[] = {
-    {"波浪线", "一高一低，像水面在呼吸。", "博博想把小浪花带回家。"},
-    {"螺旋线", "从中心出发，一圈又一圈。", "拐个弯，也有新的风景。"},
-    {"重复格", "同样的方格，排出了节奏。", "每一格都装着一点好奇。"},
-    {"对称花", "沿中间对折，两边一样吗？", "花瓣里藏着一个小秘密。"},
-    {"圆拱", "弯弯的线，连起了两边。", "博博想从小拱门下走过。"},
-    {"折扇", "折起是细条，展开像半圆。", "一开一合，风就来了。"},
-    {"齿轮", "小齿挨着小齿，一起转动。", "原来转动也需要好搭档。"},
-    {"榫扣", "凸起和凹口，刚好抱在一起。", "拼在一起，比一个更稳。"},
-    {"叶脉", "细细的线，分出许多小岔路。", "博博在叶子上找到地图。"},
-    {"年轮", "一圈套着一圈，慢慢向外。", "成长，也可以安安静静。"},
-    {"贝壳纹", "线从小小一点，向外散开。", "把耳朵凑近，想一想海。"},
-    {"羽毛纹", "中间一根轴，两旁排着细线。", "小小的羽毛，也很整齐。"},
+    {"Wavy line", "High and low, like water breathing.", "Bobo wants to bring the waves home."},
+    {"Spiral", "From the center, round and round.", "Turn a corner, new scenery."},
+    {"Repeating grid", "Same squares make a rhythm.", "Each square holds a bit of curiosity."},
+    {"Symmetric flower", "Fold in the middle - are both sides the same?", "A secret hides in the petals."},
+    {"Arch", "A curved line joins both sides.", "Bobo wants to walk under the arch."},
+    {"Folding fan", "Folded it's a strip, open it's a half-circle.", "Open and close, and wind comes."},
+    {"Gear", "Tooth by tooth, turning together.", "Turning needs a good partner too."},
+    {"Joint", "Bump and notch fit right together.", "Joined, it's steadier than one."},
+    {"Leaf veins", "Thin lines branch into many paths.", "Bobo finds a map on the leaf."},
+    {"Tree rings", "Ring within ring, slowly outward.", "Growth can be quiet too."},
+    {"Shell pattern", "Lines spread out from a tiny point.", "Lean in close and think of the sea."},
+    {"Feather pattern", "One shaft in the middle, fine lines each side.", "Even a small feather is tidy."},
 };
 const char *bobo_title(const bobo_state_t *s) {
     unsigned count = bobo_count(s);
-    return count >= 12 ? "博博的好搭档" : count >= 6 ? "发现能手" :
-           count >= 3 ? "观察新手" : "好奇旅伴";
+    return count >= 12 ? "Bobo's good partner" : count >= 6 ? "Discovery expert" :
+           count >= 3 ? "Observation beginner" : "Curious travel buddy";
 }
 const char *bobo_growth_name(const bobo_state_t *s) {
     return bobo_pet_stage_name(s->active_pet, bobo_growth_stage(s));

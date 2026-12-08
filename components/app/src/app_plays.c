@@ -246,12 +246,12 @@ static void button(const play_event_t *event) {
             platform_clicker_set_active(false);
             child_exited(NULL);
         } else if (selected == UI_CLICK_ACTION_CHANGE_COMPUTER) {
-            ui_plays_clicker_feedback("正在断开旧设备", platform_clicker_change_computer());
+            ui_plays_clicker_feedback("Disconnecting old device", platform_clicker_change_computer());
         } else if (selected == UI_CLICK_ACTION_REVERSE_SCROLL) {
             if (clicker_phone && !clicker_touch) clicker_scroll_reversed = !clicker_scroll_reversed;
         } else if (selected == UI_CLICK_ACTION_POINTER_TEST) {
             if (clicker_phone && !clicker_touch)
-                ui_plays_clicker_feedback("观察手机圆点是否出现", platform_clicker_send(CLICKER_POINTER_TEST));
+                ui_plays_clicker_feedback("Watch for the phone dot", platform_clicker_send(CLICKER_POINTER_TEST));
         } else if (selected == UI_CLICK_ACTION_TOUCH_MODE || selected == UI_CLICK_ACTION_PHONE_MODE || selected == UI_CLICK_ACTION_COMPUTER_MODE) {
             clicker_touch = selected == UI_CLICK_ACTION_TOUCH_MODE;
             clicker_phone = clicker_touch || selected == UI_CLICK_ACTION_PHONE_MODE;
@@ -261,12 +261,12 @@ static void button(const play_event_t *event) {
             platform_clicker_set_active(true);
         } else if (selected != UI_CLICK_ACTION_NONE) {
             clicker_action_t action = clicker_touch ? CLICKER_TOUCH_PREV : clicker_phone ? CLICKER_PHONE_PREV : CLICKER_PREV;
-            const char *label = clicker_phone ? "上一条" : "上一页";
+            const char *label = clicker_phone ? "Previous" : "Previous page";
             switch (selected) {
-                case UI_CLICK_ACTION_NEXT: action = clicker_touch ? CLICKER_TOUCH_NEXT : clicker_phone ? CLICKER_PHONE_NEXT : CLICKER_NEXT; label = clicker_phone ? "下一条" : "下一页"; break;
-                case UI_CLICK_ACTION_START: action = CLICKER_START; label = "开始演示"; break;
-                case UI_CLICK_ACTION_END: action = CLICKER_END; label = "结束演示"; break;
-                case UI_CLICK_ACTION_BLANK: action = CLICKER_BLANK; label = "隐藏画面 / 再按恢复"; break;
+                case UI_CLICK_ACTION_NEXT: action = clicker_touch ? CLICKER_TOUCH_NEXT : clicker_phone ? CLICKER_PHONE_NEXT : CLICKER_NEXT; label = clicker_phone ? "Next" : "Next page"; break;
+                case UI_CLICK_ACTION_START: action = CLICKER_START; label = "Start slideshow"; break;
+                case UI_CLICK_ACTION_END: action = CLICKER_END; label = "End slideshow"; break;
+                case UI_CLICK_ACTION_BLANK: action = CLICKER_BLANK; label = "Hide screen / press to restore"; break;
                 default: break;
             }
             if (clicker_phone && !clicker_touch && clicker_scroll_reversed &&
@@ -407,7 +407,7 @@ static void refresh(uint64_t now) {
     } else if (mode == UI_PLAY_XIAOZHI) {
         ui_device_preferences();
         xz_view_t view; xiaozhi_snapshot(&view);
-        if (xz_leaving) { view.phase = XZ_CLOUD; strcpy(view.detail, "正在返回玩法，请稍候"); view.revision++; }
+        if (xz_leaving) { view.phase = XZ_CLOUD; strcpy(view.detail, "Returning to plays, please wait"); view.revision++; }
         ui_xiaozhi_update(&view, companion_avatar(view.avatar));
         if (view.phase == XZ_WELCOME && ui_xiaozhi_welcome_drawn()) xiaozhi_welcome_shown();
     } else if (mode == UI_PLAY_CONNECT &&

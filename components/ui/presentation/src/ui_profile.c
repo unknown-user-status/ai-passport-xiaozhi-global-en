@@ -120,7 +120,7 @@ static void avatar_placeholder(bool show) {
     pixel_sprite_init();
     lv_obj_t *pet = lv_image_create(box); lv_image_set_src(pet, &bobo_art_wave);
     lv_obj_set_pos(pet, 8, 30);
-    ui_theme_text(box, "你好，旅伴", 8, 123, 83, &ui_font_body, UI_MUTED);
+    ui_theme_text(box, "Hello, traveler", 8, 123, 83, &ui_font_body, UI_MUTED);
     P.ava_ph = box;
 }
 
@@ -222,7 +222,7 @@ const void *ui_font_cn24(void) { return &ui_font_title; }
 
 // 读系统时钟(由 BLE 下发 "time" 经 settimeofday 设定,RTC 计时、跨深睡保留)刷新状态栏。
 // 未同步(时间还停在 1970,epoch < 2020)时显示占位 --:-- / --- 。
-// 时间以"本地秒当作 UTC"存(见协议),故用 gmtime 得到本地挂钟。
+// 时间以"Local seconds as UTC"存(见协议),故用 gmtime 得到本地挂钟。
 #define TIME_SYNCED_EPOCH 1600000000L   // 2020-09,判定是否已同步的阈值
 static const char *WDAY[7] = {"SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"};
 static void refresh_time(void) {
@@ -289,7 +289,7 @@ void ui_profile_create(void) {
     lv_obj_set_size(P.title_lbl, TEXT_W, 20);
     lv_label_set_long_mode(P.title_lbl, LV_LABEL_LONG_DOT);
     lv_obj_set_pos(P.title_lbl, TEXT_X, mid_y0 + 40);
-    P.intro_lbl = make_label(scr, "探索AI的\n无限可能", &ui_font_body, COL_WHITE);
+    P.intro_lbl = make_label(scr, "Explore AI's\ninfinite possibilities", &ui_font_body, COL_WHITE);
     lv_obj_set_size(P.intro_lbl, TEXT_W, lv_font_get_line_height(&ui_font_body) * 4);
     lv_label_set_long_mode(P.intro_lbl, LV_LABEL_LONG_WRAP);
     lv_obj_set_style_text_align(P.intro_lbl, LV_TEXT_ALIGN_LEFT, 0);
@@ -306,8 +306,8 @@ void ui_profile_create(void) {
     lv_obj_set_style_border_width(dock, 1, 0);
     lv_obj_remove_flag(dock, LV_OBJ_FLAG_SCROLLABLE);
     P.dock = dock;
-    P.tile[0] = make_dock_tile(dock, 0, DOCK_TW, 2, "玩法", LV_SYMBOL_PLAY);
-    P.tile[1] = make_dock_tile(dock, 0, DOCK_TW, 3, "相册", LV_SYMBOL_IMAGE);
+    P.tile[0] = make_dock_tile(dock, 0, DOCK_TW, 2, "Plays", LV_SYMBOL_PLAY);
+    P.tile[1] = make_dock_tile(dock, 0, DOCK_TW, 3, "Album", LV_SYMBOL_IMAGE);
     dock_relayout();
 
     P.clock = lv_timer_create(clock_cb, 1000, NULL);
@@ -405,5 +405,5 @@ void ui_profile_set_title(const char *title) {
 }
 void ui_profile_set_intro(const char *intro) {
     if (P.intro_lbl && intro)
-        lv_label_set_text(P.intro_lbl, *intro ? intro : "探索AI的\n无限可能");
+        lv_label_set_text(P.intro_lbl, *intro ? intro : "Explore AI's\ninfinite possibilities");
 }

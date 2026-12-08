@@ -182,13 +182,13 @@ static void row(const char *title, const char *detail, unsigned index, int y, in
 }
 static lv_obj_t *action(const char *title) {
     if (choice_count() == 1) {
-        row("返回", NULL, 0, 250, 35);
+        row("Back", NULL, 0, 250, 35);
         return NULL;
     }
     lv_obj_t *primary = panel(ui.screen, 14, 250, 154, 35, ui.selection == 0);
     lv_obj_t *label = pet_text(primary, title, 10, 5, 132, &ui_font_body, ui.selection == 0 ? UI_ACCENT : UI_INK);
     lv_obj_t *return_button = panel(ui.screen, 172, 250, 54, 35, ui.selection == 1);
-    pet_text(return_button, "返回", 9, 5, 36, &ui_font_body, ui.selection == 1 ? UI_ACCENT : UI_INK);
+    pet_text(return_button, "Back", 9, 5, 36, &ui_font_body, ui.selection == 1 ? UI_ACCENT : UI_INK);
     return label;
 }
 static void header(const char *title) {
@@ -205,7 +205,7 @@ static void illustrated_row(const char *title, const char *detail, const lv_imag
 static bool owns(unsigned card) { return card < BOBO_CARD_COUNT && (ui.state.collected & (1u << card)); }
 static unsigned min_u(unsigned a, unsigned b) { return a < b ? a : b; }
 static const char *card_name(unsigned card) {
-    return card < BOBO_CARD_COUNT ? bobo_cards[card].name : "本馆已集齐";
+    return card < BOBO_CARD_COUNT ? bobo_cards[card].name : "Gallery complete";
 }
 static void card_paragraph(const char *value) {
     /* Break at the original comma, keeping the source words and punctuation.
@@ -222,15 +222,15 @@ static void card_paragraph(const char *value) {
 }
 static const char *result_text(bobo_result_t result) {
     switch (result) {
-        case BOBO_LOCKED: return "还未解锁这个小馆。\n先收集其他观察卡吧。";
-        case BOBO_BUSY: return "先完成眼前的小旅行\n或待揭晓的礼物吧。";
-        case BOBO_AWAY: return "伙伴正在旅行。\n回来再一起整理。";
-        case BOBO_COOLDOWN: return "刚刚照顾过伙伴。\n稍等一会儿再来吧。";
-        case BOBO_FULL: return "现在已经满足啦。\n不消耗物品和冷却。";
-        case BOBO_EMPTY: return "点心吃完啦。\n小旅行会带回补给。";
-        case BOBO_NOT_READY: return "当前没有可领取的发现。";
-        case BOBO_ALREADY_OWNED: return "这张观察卡已经收好啦。";
-        default: return "这次操作没有完成。\n请返回后再试一次。";
+        case BOBO_LOCKED: return "This gallery isn't unlocked yet.\nCollect other cards first.";
+        case BOBO_BUSY: return "Finish the current trip\nor the gift waiting to open.";
+        case BOBO_AWAY: return "Your buddy is traveling.\nTidy up together later.";
+        case BOBO_COOLDOWN: return "Just cared for your buddy.\nCome back in a bit.";
+        case BOBO_FULL: return "Already content.\nNo item or cooldown used.";
+        case BOBO_EMPTY: return "Snacks are gone.\nTrips bring back supplies.";
+        case BOBO_NOT_READY: return "No discoveries to claim.";
+        case BOBO_ALREADY_OWNED: return "This card is already saved.";
+        default: return "That didn't finish.\nGo back and try again.";
     }
 }
 static void notice(const char *title, const char *body, page_t back,
@@ -242,20 +242,20 @@ static void notice(const char *title, const char *body, page_t back,
 static void send_command(ui_bobo_command_t command, unsigned argument) {
     if (ui.pending) return;
     if (ui.save_blocked && command != UI_BOBO_RETRY_SAVE && command != UI_BOBO_WISH_CANCEL) {
-        notice("存档暂不可用", "进度保留在当前状态。\n请先重试读取存档。", ui.page, NULL);
+        notice("Save unavailable", "Progress kept as is.\nRetry loading the save.", ui.page, NULL);
         return;
     }
     ui.pending = true; ui.pending_command = command;
     ui.pending_argument = argument; ui.command_page = ui.page; ui.before = ui.state;
     if (!ui.command || !ui.command(command, argument, ui.user)) {
         ui.pending = false;
-        notice("请再试一次", "操作暂时排不上队。\n尚未完成，请返回重试。",
+        notice("Please try again", "Action can't queue now.\nNot done - go back and retry.",
                ui.page == PAGE_NOTICE ? ui.notice_return : ui.page, NULL);
     } else render();
 }
 static const char *care_name(unsigned action_id) {
-    static const char *const names[] = {"喝水", "整理熊帽", "聊一聊", "吃一份点心"};
-    if (action_id == BOBO_TIDY && ui.state.active_pet != BOBO_PET_BOBO) return "整理一下";
+    static const char *const names[] = {"Drink water", "Fix bear hat", "Chat", "Have a snack"};
+    if (action_id == BOBO_TIDY && ui.state.active_pet != BOBO_PET_BOBO) return "Tidy up";
     return names[action_id < 4 ? action_id : 0];
 }
 static void care_detail(unsigned action_id, bool item_page) {
@@ -264,26 +264,26 @@ static void care_detail(unsigned action_id, bool item_page) {
     bobo_result_t result = bobo_care(&candidate, (bobo_care_t)action_id);
     header(item_page ? bobo_item_names[ui.item] : care_name(action_id));
     sprite(pet_pose(action_id == BOBO_TIDY ? POSE_HAPPY : action_id == BOBO_CHAT ? POSE_WAVE : POSE_IDLE, false), 80, 62);
-    if (action_id == BOBO_SNACK) snprintf(buf, sizeof(buf), "点心 %u/9 · 消耗 1 份", ui.state.snacks);
-    else snprintf(buf, sizeof(buf), "%s", "可重复使用 · 不消耗");
+    if (action_id == BOBO_SNACK) snprintf(buf, sizeof(buf), "Snacks %u/9 - uses 1", ui.state.snacks);
+    else snprintf(buf, sizeof(buf), "%s", "Reusable - no cost");
     text(buf, 14, 148, 212, UI_MUTED);
     if (result == BOBO_OK) {
         if (action_id == BOBO_SNACK)
-            snprintf(buf, sizeof(buf), "精神 +%u  心情 +%u\n冷却 10 秒",
+            snprintf(buf, sizeof(buf), "Energy +%u  Mood +%u\nCooldown 10s",
                      candidate.energy - ui.state.energy, candidate.mood - ui.state.mood);
         else {
             unsigned delta = action_id == BOBO_WATER ? candidate.energy - ui.state.energy :
                              action_id == BOBO_TIDY ? candidate.tidy - ui.state.tidy : candidate.mood - ui.state.mood;
-            snprintf(buf, sizeof(buf), "%s +%u\n冷却 %u 分钟 · 无经验奖励",
-                     action_id == BOBO_WATER ? "精神" : action_id == BOBO_TIDY ? "整洁" : "心情",
+            snprintf(buf, sizeof(buf), "%s +%u\nCooldown %u min - no XP",
+                     action_id == BOBO_WATER ? "Energy" : action_id == BOBO_TIDY ? "Tidiness" : "Mood",
                      delta, action_id == BOBO_WATER ? 10 : 5);
         }
     } else if (result == BOBO_COOLDOWN) {
-        snprintf(buf, sizeof(buf), "还需等 %u 分 %02u 秒\n当前不会消耗物品", ui.state.cooldown_s[action_id] / 60,
+        snprintf(buf, sizeof(buf), "Wait %u min %02u s\nNo item used now", ui.state.cooldown_s[action_id] / 60,
                  ui.state.cooldown_s[action_id] % 60);
     } else snprintf(buf, sizeof(buf), "%s", result_text(result));
     text(buf, 14, 178, 212, result == BOBO_OK ? UI_INK : UI_MUTED);
-    action(result == BOBO_OK ? care_name(action_id) : "确定查看提示");
+    action(result == BOBO_OK ? care_name(action_id) : "OK to view tip");
 }
 /* One draw-event object paints the room; rectangles are draw commands, not
  * individual LVGL objects or a decoded background bitmap. */
@@ -389,15 +389,15 @@ static uint32_t animation_random(void) {
     return ui.animation_random = value;
 }
 static void home_caption(char *buf, size_t capacity) {
-    if (ui.state.health == BOBO_ILL) snprintf(buf, capacity, "好好休息，等你来照顾");
+    if (ui.state.health == BOBO_ILL) snprintf(buf, capacity, "Resting, waiting for you");
     else if (ui.beat == BEAT_SUMMON)
-        snprintf(buf, capacity, ui.frame < 5 ? "%s，快来呀" : "来啦，今天也一起玩", pet_name());
+        snprintf(buf, capacity, ui.frame < 5 ? "%s, come over!" : "Here! Let's play today too", pet_name());
     else if (ui.state.phase == BOBO_TRAVELLING)
-        snprintf(buf, capacity, "小旅行中 · 还剩 %u 分钟", (ui.state.trip.remaining_s + 59) / 60);
-    else if (ui.state.phase == BOBO_READY) snprintf(buf, capacity, "新发现回来啦，去旅行看看");
+        snprintf(buf, capacity, "On a trip - %u min left", (ui.state.trip.remaining_s + 59) / 60);
+    else if (ui.state.phase == BOBO_READY) snprintf(buf, capacity, "New finds are back - check the trip");
     else if (bobo_growth_remaining(&ui.state))
-        snprintf(buf, capacity, "再领取 %u 次旅行就长大", bobo_growth_remaining(&ui.state));
-    else snprintf(buf, capacity, "%s", bobo_count(&ui.state) == 12 ? "我们的观察册收集完成啦" : "长大了，好奇心还在呀");
+        snprintf(buf, capacity, "%u more trips to grow up", bobo_growth_remaining(&ui.state));
+    else snprintf(buf, capacity, "%s", bobo_count(&ui.state) == 12 ? "Our album is complete" : "All grown, still curious");
 }
 static void animation_apply(void) {
     if (!ui.pet) return;
@@ -465,12 +465,12 @@ static void gift_apply(void) {
     }
     if (ui.gift_caption) {
         char line[96];
-        if (frame < 12) snprintf(line, sizeof(line), "礼盒里有一位小伙伴");
-        else snprintf(line, sizeof(line), "%s，来啦", pet_name());
+        if (frame < 12) snprintf(line, sizeof(line), "A buddy is in the gift box");
+        else snprintf(line, sizeof(line), "%s is here", pet_name());
         label_change(ui.gift_caption, line);
     }
     label_change(ui.gift_action,
-        frame < 20 ? "礼盒正在打开" : ui.gift_replay ? "回到小屋" : "带它回家");
+        frame < 20 ? "Gift box opening" : ui.gift_replay ? "Back to the house" : "Take it home");
 }
 static void animate_pet(lv_timer_t *timer) {
     (void)timer;
@@ -495,19 +495,19 @@ static void animate_pet(lv_timer_t *timer) {
 static void render_home(void) {
     char buf[96];
     if (!ui.introduced) { ui.introduced = true; ui.beat = BEAT_SUMMON; ui.frame = ui.wait = 0; }
-    snprintf(buf, sizeof(buf), "%s的小屋", pet_name());
+    snprintf(buf, sizeof(buf), "%s's house", pet_name());
     pet_text(ui.screen, buf, 12, 11, 168, &ui_font_title, UI_INK);
     lv_obj_t *level = shape(ui.screen, 186, 12, 42, 22, PET_FOCUS, 4);
     snprintf(buf, sizeof(buf), "Lv.%u", (unsigned)bobo_growth_stage(&ui.state) + 1);
     lv_obj_t *label = pet_text(level, buf, 2, 2, 38, &ui_font_caption, UI_INK);
     lv_obj_set_style_text_align(label, LV_TEXT_ALIGN_CENTER, 0);
     pet_text(ui.screen, bobo_growth_name(&ui.state), 12, 39, 96, &ui_font_caption, UI_MUTED);
-    snprintf(buf, sizeof(buf), "观察卡 %u/12", bobo_count(&ui.state));
+    snprintf(buf, sizeof(buf), "Cards %u/12", bobo_count(&ui.state));
     label = pet_text(ui.screen, buf, 116, 39, 112, &ui_font_caption, UI_MUTED);
     lv_obj_set_style_text_align(label, LV_TEXT_ALIGN_RIGHT, 0);
     ui.room = room_scene();
     ui.pet = sprite(pet_pose(POSE_IDLE, true), 60, home_pose_y());
-    static const char *const stats[] = {"精神", "心情", "整洁"};
+    static const char *const stats[] = {"Energy", "Mood", "Tidiness"};
     const unsigned values[] = {ui.state.energy, ui.state.mood, ui.state.tidy};
     const uint32_t colors[] = {PET_BLUE, PET_GREEN, PET_SLATE};
     for (unsigned i = 0; i < 3; ++i) {
@@ -522,7 +522,7 @@ static void render_home(void) {
     home_caption(buf, sizeof(buf));
     ui.home_caption = label = pet_text(ui.screen, buf, 12, 234, 216, &ui_font_caption, UI_MUTED);
     lv_obj_set_style_text_align(label, LV_TEXT_ALIGN_CENTER, 0);
-    static const char *const entries[] = {"照顾", "背包", "旅行", "图鉴", "伙伴", "返回"};
+    static const char *const entries[] = {"Care", "Backpack", "Travel", "Index", "Buddy", "Back"};
     const lv_image_dsc_t *const images[] = {&pet_icon_water, &pet_icon_backpack, &pet_icon_map, &pet_icon_album, &pet_icon_gift};
     for (unsigned i = 0; i < 6; ++i) {
         lv_obj_t *p = panel(ui.screen, 8 + (int)i * 38, 255, 35, 54, ui.selection == i);
@@ -545,11 +545,11 @@ static void render_home(void) {
     } else if (!ui.suspended) lv_timer_resume(ui.animation);
 }
 static void render_wish(void) {
-    header(ui.page == PAGE_GIFT ? "愿望收到啦" : "许愿小礼盒");
-    const char *prompt_text = ui.page == PAGE_GIFT ? "小伙伴正在来到你身边" :
-        ui.page == PAGE_WISH_INVITE ? "按下开始，等待提示" :
-        ui.page == PAGE_WISH_ERROR ? "礼盒暂时听不到你" :
-        ui.wish.phase == PET_WISH_CALIBRATING ? "先安静片刻" : "现在说出你的愿望";
+    header(ui.page == PAGE_GIFT ? "Wish received" : "Wishing gift box");
+    const char *prompt_text = ui.page == PAGE_GIFT ? "A buddy is on the way" :
+        ui.page == PAGE_WISH_INVITE ? "Press start, wait for prompt" :
+        ui.page == PAGE_WISH_ERROR ? "The box can't hear you" :
+        ui.wish.phase == PET_WISH_CALIBRATING ? "Stay quiet a moment" : "Now say your wish";
     lv_obj_t *prompt = ui.wish_prompt = pet_text(ui.screen, prompt_text,
         14, 66, 212, &ui_font_body, PET_GOLD);
     lv_obj_set_style_text_align(prompt, LV_TEXT_ALIGN_CENTER, 0);
@@ -563,9 +563,9 @@ static void render_wish(void) {
         ui.pet = lv_image_create(ui.gift_pet_window);
         lv_image_set_src(ui.pet, pet_pose(POSE_IDLE, true)); lv_obj_set_pos(ui.pet, 0, 61);
         ui.gift = sprite(gift_pose(5), 60, 89);
-        ui.gift_caption = pet_text(ui.screen, "礼盒里有一位小伙伴", 14, 219, 212, &ui_font_caption, UI_MUTED);
+        ui.gift_caption = pet_text(ui.screen, "A buddy is in the gift box", 14, 219, 212, &ui_font_caption, UI_MUTED);
         lv_obj_set_style_text_align(ui.gift_caption, LV_TEXT_ALIGN_CENTER, 0);
-        ui.gift_action = action("礼盒正在打开");
+        ui.gift_action = action("Gift box opening");
         gift_apply();
         if (!ui.animation) ui.animation = lv_timer_create(animate_pet, 160, NULL);
         if (ui.animation && !ui.suspended) lv_timer_resume(ui.animation);
@@ -574,15 +574,15 @@ static void render_wish(void) {
     }
     unsigned progress = ui.page == PAGE_WISH_LISTEN ? min_u(ui.wish.progress, 1000) : 0;
     ui.gift = sprite(gift_pose(progress * 4 / 1000), 60, 89);
-    const char *caption = ui.page == PAGE_WISH_INVITE ? "礼盒准备好，再轻声许愿" :
-        ui.page == PAGE_WISH_ERROR ? (ui.wish.phase == PET_WISH_MIC_ERROR ? "麦克风暂时不可用" : "愿望还没说完，再试一次吧") :
-        ui.wish.phase == PET_WISH_CALIBRATING ? "正在听周围的声音" : "慢慢说，丝带会轻轻松开";
+    const char *caption = ui.page == PAGE_WISH_INVITE ? "When ready, whisper your wish" :
+        ui.page == PAGE_WISH_ERROR ? (ui.wish.phase == PET_WISH_MIC_ERROR ? "Mic unavailable" : "Wish unfinished, try again") :
+        ui.wish.phase == PET_WISH_CALIBRATING ? "Listening around" : "Speak slowly, the ribbon loosens";
     ui.wish_caption = pet_text(ui.screen, caption, 14, 211, 212, &ui_font_caption, UI_MUTED);
     lv_obj_set_style_text_align(ui.wish_caption, LV_TEXT_ALIGN_CENTER, 0);
     shape(ui.screen, 26, 234, 188, 5, PET_LINE, 2);
     ui.wish_ribbon = shape(ui.screen, 26, 234, (int)(188 * progress / 1000), 5, PET_GOLD, 2);
     if (!progress) lv_obj_add_flag(ui.wish_ribbon, LV_OBJ_FLAG_HIDDEN);
-    action(ui.page == PAGE_WISH_ERROR ? "再说一次" : "开始许愿");
+    action(ui.page == PAGE_WISH_ERROR ? "Say it again" : "Make a wish");
 }
 static void render(void) {
     if (!ui.screen) return;
@@ -596,52 +596,52 @@ static void render(void) {
     char buf[256];
     switch (ui.page) {
         case PAGE_ART_UNAVAILABLE:
-            header("小伙伴还在准备");
-            text("礼盒画面暂时打不开。\n请返回后再试一次。", 14, 94, 212, UI_INK);
-            action("返回"); break;
+            header("Buddy still getting ready");
+            text("Gift box screen won't open.\nGo back and try again.", 14, 94, 212, UI_INK);
+            action("Back"); break;
         case PAGE_WISH_INVITE: case PAGE_WISH_LISTEN: case PAGE_WISH_ERROR: case PAGE_GIFT:
             render_wish(); break;
         case PAGE_FRIENDS: {
-            header("我的小伙伴");
+            header("My buddy");
             sprite(pet_pose(ui.state.health == BOBO_ILL ? POSE_SLEEP : POSE_IDLE, true), 60, 55);
             snprintf(buf, sizeof(buf), "%s · %s", pet_name(), bobo_growth_name(&ui.state));
             lv_obj_t *line = pet_text(ui.screen, buf, 14, 175, 212, &ui_font_body, UI_INK);
             lv_obj_set_style_text_align(line, LV_TEXT_ALIGN_CENTER, 0);
-            line = pet_text(ui.screen, ui.state.health == BOBO_ILL ? "生病了，照顾一下吧" : "一直陪着你",
+            line = pet_text(ui.screen, ui.state.health == BOBO_ILL ? "Sick - please take care" : "Always with you",
                             14, 202, 212, &ui_font_caption, UI_MUTED);
             lv_obj_set_style_text_align(line, LV_TEXT_ALIGN_CENTER, 0);
-            line = pet_text(ui.screen, "未照顾 6h 生病 · 12h 离世", 14, 225, 212, &ui_font_caption, UI_MUTED);
+            line = pet_text(ui.screen, "No care: sick 6h - gone 12h", 14, 225, 212, &ui_font_caption, UI_MUTED);
             lv_obj_set_style_text_align(line, LV_TEXT_ALIGN_CENTER, 0);
-            action("返回"); break;
+            action("Back"); break;
         }
         case PAGE_FAREWELL: {
-            header("和伙伴说再见");
+            header("Say goodbye to buddy");
             sprite(pet_pose(POSE_SLEEP, true), 60, 55);
-            snprintf(buf, sizeof(buf), "谢谢你，%s", pet_name());
+            snprintf(buf, sizeof(buf), "Thank you, %s", pet_name());
             lv_obj_t *line = pet_text(ui.screen, buf, 14, 177, 212, &ui_font_body, UI_INK);
             lv_obj_set_style_text_align(line, LV_TEXT_ALIGN_CENTER, 0);
-            line = pet_text(ui.screen, "这段陪伴，留在心里。\n准备好后，可以再次许愿。",
+            line = pet_text(ui.screen, "Keep this time in your heart.\nWish again when ready.",
                             14, 209, 212, &ui_font_caption, UI_MUTED);
             lv_obj_set_style_text_align(line, LV_TEXT_ALIGN_CENTER, 0);
-            action("再次许愿"); break;
+            action("Wish again"); break;
         }
         case PAGE_HOME: render_home(); break;
         case PAGE_CARE:
-            snprintf(buf, sizeof(buf), "陪%s待一会儿", pet_name()); header(buf);
+            snprintf(buf, sizeof(buf), "Stay with %s a while", pet_name()); header(buf);
             for (unsigned i = 0; i < 3; ++i) {
-                snprintf(buf, sizeof(buf), "%s", i == 0 ? "精神 · 喝口水" : i == 1 ? "整洁 · 整理一下" : "心情 · 说说今天");
+                snprintf(buf, sizeof(buf), "%s", i == 0 ? "Energy - drink water" : i == 1 ? "Tidiness - tidy up" : "Mood - talk about today");
                 illustrated_row(care_name(i), buf, i == 0 ? &pet_icon_water : i == 1 ? &pet_icon_towel : &pet_icon_album,
                                 i, 72 + (int)i * 58);
             }
             break;
         case PAGE_CARE_DETAIL: care_detail(ui.care, false); break;
         case PAGE_BAG: {
-            snprintf(buf, sizeof(buf), "%s的小背包", pet_name()); header(buf);
+            snprintf(buf, sizeof(buf), "%s's backpack", pet_name()); header(buf);
             unsigned last_item = min_u(ui.selection, 4);
             unsigned first = last_item > 2 ? last_item - 2 : 0;
             for (unsigned i = first; i < first + 3 && i < 5; ++i) {
-                if (i == 2) snprintf(buf, sizeof(buf), "%u/9 份 · 旅行带回", ui.state.snacks);
-                else snprintf(buf, sizeof(buf), "%s", i >= 3 && ui.state.tool == i - 2 ? "可重复使用 · 已带上" : "常用品 · 可重复使用");
+                if (i == 2) snprintf(buf, sizeof(buf), "%u/9 - from trips", ui.state.snacks);
+                else snprintf(buf, sizeof(buf), "%s", i >= 3 && ui.state.tool == i - 2 ? "Reusable - packed" : "Everyday - reusable");
                 const lv_image_dsc_t *const images[] = {&pet_icon_water, &pet_icon_towel, &pet_icon_snack,
                                                        &pet_icon_sketchbook, &pet_icon_lens};
                 illustrated_row(bobo_item_names[i], buf, images[i], i, 72 + (int)(i - first) * 58);
@@ -652,146 +652,146 @@ static void render(void) {
             if (ui.item < 3) care_detail(ui.item == 2 ? BOBO_SNACK : ui.item, true);
             else {
                 header(bobo_item_names[ui.item]); sprite(pet_pose(POSE_WAVE, false), 80, 62);
-                text("常用品 · 可重复使用", 14, 146, 212, UI_MUTED);
-                text(ui.item == 3 ? "下次优先找形状和线条。\n这类已齐会找其他新卡。" : "下次优先找细节和结构。\n这类已齐会找其他新卡。", 14, 173, 212, UI_INK);
-                text("收藏目标优先于工具", 14, 221, 212, UI_MUTED);
-                action(ui.state.tool == ui.item - 2 ? "已带上" : "下次带上");
+                text("Everyday - reusable", 14, 146, 212, UI_MUTED);
+                text(ui.item == 3 ? "Next: shapes and lines first.\nIf complete, finds other cards." : "Next: details and structure first.\nIf complete, finds other cards.", 14, 173, 212, UI_INK);
+                text("Target beats tool choice", 14, 221, 212, UI_MUTED);
+                action(ui.state.tool == ui.item - 2 ? "Packed" : "Pack next time");
             } break;
         case PAGE_DESTINATIONS:
-            header("选一处想象小旅行");
+            header("Pick an imaginary trip");
             for (unsigned i = 0; i < 3; ++i) {
                 if (bobo_destination_unlocked(&ui.state, i))
-                    snprintf(buf, sizeof(buf), "已发现 %u/4", bobo_destination_count(&ui.state, i));
-                else snprintf(buf, sizeof(buf), "收集 %u/%u 张后解锁", bobo_count(&ui.state), i == 1 ? 1 : 3);
+                    snprintf(buf, sizeof(buf), "Found %u/4", bobo_destination_count(&ui.state, i));
+                else snprintf(buf, sizeof(buf), "Unlock after %u/%u cards", bobo_count(&ui.state), i == 1 ? 1 : 3);
                 illustrated_row(bobo_destinations[i], buf, ui.page == PAGE_BOOKS ? &pet_icon_album : &pet_icon_map, i, 72 + (int)i * 58);
             } break;
         case PAGE_DESTINATION: {
             header(bobo_destinations[ui.destination]);
-            text("想象小旅行", 14, 67, 212, UI_ACCENT);
+            text("Imaginary trip", 14, 67, 212, UI_ACCENT);
             bobo_trip_plan_t plan;
             bobo_result_t result = bobo_preview(&ui.state, ui.destination, &plan);
-            snprintf(buf, sizeof(buf), "本馆观察卡 %u/4", bobo_destination_count(&ui.state, ui.destination));
+            snprintf(buf, sizeof(buf), "Gallery cards %u/4", bobo_destination_count(&ui.state, ui.destination));
             text(buf, 14, 102, 212, UI_INK);
             if (result == BOBO_OK) {
-                snprintf(buf, sizeof(buf), "约 %u 分钟\n下一张：%s", plan.duration_s / 60, card_name(plan.card_id));
+                snprintf(buf, sizeof(buf), "About %u min\nNext: %s", plan.duration_s / 60, card_name(plan.card_id));
                 text(buf, 14, 140, 212, UI_INK);
-                text("先选工具，再确认出发", 14, 211, 212, UI_MUTED);
-                action("准备行囊");
+                text("Pick a tool, then depart", 14, 211, 212, UI_MUTED);
+                action("Pack your bag");
             } else {
-                text(result_text(result), 14, 142, 212, UI_MUTED); action("返回选小馆");
+                text(result_text(result), 14, 142, 212, UI_MUTED); action("Back to galleries");
             } break;
         }
         case PAGE_TOOLS:
-            header("这次带什么");
+            header("What to bring");
             for (unsigned i = 0; i < 3; ++i)
-                illustrated_row(bobo_tools[i], i == 0 ? "按顺序寻找新发现" : i == 1 ? "优先看形状和线条" : "优先看细节和结构",
+                illustrated_row(bobo_tools[i], i == 0 ? "Find discoveries in order" : i == 1 ? "Focus on shapes and lines" : "Focus on details and structure",
                                 i == 0 ? &pet_icon_backpack : i == 1 ? &pet_icon_sketchbook : &pet_icon_lens, i, 72 + (int)i * 58);
             break;
         case PAGE_PREVIEW: {
-            header("出发前看一眼");
+            header("A look before you go");
             bobo_trip_plan_t plan;
             bobo_result_t result = bobo_preview(&ui.state, ui.destination, &plan);
-            if (result != BOBO_OK) { text(result_text(result), 14, 92, 212, UI_MUTED); action("返回"); break; }
-            snprintf(buf, sizeof(buf), "%s · %u 分钟", bobo_destinations[ui.destination], plan.duration_s / 60);
+            if (result != BOBO_OK) { text(result_text(result), 14, 92, 212, UI_MUTED); action("Back"); break; }
+            snprintf(buf, sizeof(buf), "%s - %u min", bobo_destinations[ui.destination], plan.duration_s / 60);
             text(buf, 14, 65, 212, UI_INK);
-            snprintf(buf, sizeof(buf), "%s：%s", plan.card_id < BOBO_CARD_COUNT ? "必得新卡" : "回访", card_name(plan.card_id));
+            snprintf(buf, sizeof(buf), "%s：%s", plan.card_id < BOBO_CARD_COUNT ? "New card guaranteed" : "Revisit", card_name(plan.card_id));
             text(buf, 14, 94, 212, UI_ACCENT);
-            snprintf(buf, sizeof(buf), "点心实际可装 %u 份\n当前 %u/9 · 计划带回 %u", plan.capacity_snacks, ui.state.snacks, plan.snacks);
+            snprintf(buf, sizeof(buf), "Fits %u snacks\nNow %u/9 - bringing %u", plan.capacity_snacks, ui.state.snacks, plan.snacks);
             text(buf, 14, 123, 212, UI_INK);
             bobo_state_t candidate = ui.state;
             (void)bobo_start(&candidate, ui.destination);
-            snprintf(buf, sizeof(buf), "精神 -%u · 整洁 -%u", ui.state.energy - candidate.energy, ui.state.tidy - candidate.tidy);
+            snprintf(buf, sizeof(buf), "Energy -%u - Tidiness -%u", ui.state.energy - candidate.energy, ui.state.tidy - candidate.tidy);
             text(buf, 14, 171, 212, UI_INK);
-            text(ui.state.target_card < BOBO_CARD_COUNT && ui.state.target_card / 4 == ui.destination ? "已优先选择收藏目标" : bobo_tools[ui.state.tool], 14, 196, 212, UI_MUTED);
-            text("提前回来无奖励，不退消耗", 14, 222, 212, UI_WARNING);
-            action("确认出发"); break;
+            text(ui.state.target_card < BOBO_CARD_COUNT && ui.state.target_card / 4 == ui.destination ? "Target selected first" : bobo_tools[ui.state.tool], 14, 196, 212, UI_MUTED);
+            text("Early return: no reward, no refund", 14, 222, 212, UI_WARNING);
+            action("Confirm departure"); break;
         }
         case PAGE_TRIP: {
             header(bobo_destinations[ui.state.trip.destination]);
             unsigned total = ui.state.trip.duration_s;
             unsigned progress = total ? (total - ui.state.trip.remaining_s) * 100 / total : 0;
             sprite(progress < 25 ? pet_pose(POSE_WAVE, false) : pet_pose(POSE_WAVE, false), 80, 61);
-            text(progress < 25 ? "在路上" : progress < 75 ? "找找有趣的地方" : "整理新发现", 14, 145, 212, UI_ACCENT);
-            snprintf(buf, sizeof(buf), "%u%% · 还剩 %u 分 %02u 秒", progress, ui.state.trip.remaining_s / 60, ui.state.trip.remaining_s % 60);
+            text(progress < 25 ? "On the way" : progress < 75 ? "Looking for fun places" : "Sorting discoveries", 14, 145, 212, UI_ACCENT);
+            snprintf(buf, sizeof(buf), "%u%% - %u min %02u s left", progress, ui.state.trip.remaining_s / 60, ui.state.trip.remaining_s % 60);
             text(buf, 14, 174, 212, UI_INK);
-            text(progress < 25 ? "拐个弯，看看新风景。" : progress < 75 ? "发现了一点小秘密。" : "把好奇装好，准备回家。", 14, 202, 212, UI_MUTED);
-            action("提前回来");
+            text(progress < 25 ? "Turn a corner, see new views." : progress < 75 ? "Found a little secret." : "Pack the curiosity, head home.", 14, 202, 212, UI_MUTED);
+            action("Return early");
             break;
         }
         case PAGE_CANCEL:
-            header("现在就回来吗"); sprite(pet_pose(POSE_WAVE, false), 80, 66);
-            text("本次不获得观察卡和点心。\n出发消耗不会退还。", 14, 158, 212, UI_WARNING);
-            action("确认提前回来"); break;
+            header("Come back now?"); sprite(pet_pose(POSE_WAVE, false), 80, 66);
+            text("No card or snack this time.\nDeparture cost isn't refunded.", 14, 158, 212, UI_WARNING);
+            action("Confirm early return"); break;
         case PAGE_READY: {
-            snprintf(buf, sizeof(buf), "%s带回新发现", pet_name()); header(buf); sprite(pet_pose(POSE_HAPPY, false), 80, 61);
+            snprintf(buf, sizeof(buf), "%s brought back finds", pet_name()); header(buf); sprite(pet_pose(POSE_HAPPY, false), 80, 61);
             snprintf(buf, sizeof(buf), "%s", card_name(ui.state.trip.card_id));
             text(buf, 14, 145, 212, UI_ACCENT);
             unsigned capacity = BOBO_MAX_SNACKS - ui.state.snacks;
-            snprintf(buf, sizeof(buf), "当前背包 %u/9\n点心实际入包 %u 份", ui.state.snacks, min_u(capacity, ui.state.trip.snacks));
+            snprintf(buf, sizeof(buf), "Backpack %u/9\n%u snacks packed", ui.state.snacks, min_u(capacity, ui.state.trip.snacks));
             text(buf, 14, 175, 212, UI_INK);
-            text("返回会保留待领取", 14, 222, 212, UI_MUTED);
-            action("收进观察册"); break;
+            text("Back keeps it to claim", 14, 222, 212, UI_MUTED);
+            action("Save to album"); break;
         }
         case PAGE_RECEIPT:
-            header("这次发现收好啦"); sprite(pet_pose(POSE_HAPPY, false), 80, 61);
+            header("Discovery saved"); sprite(pet_pose(POSE_HAPPY, false), 80, 61);
             text(card_name(ui.state.receipt.card_id), 14, 145, 212, UI_ACCENT);
-            snprintf(buf, sizeof(buf), "点心 +%u · 现有 %u/9\n精神 +%u · 心情 +%u", ui.state.receipt.snacks,
+            snprintf(buf, sizeof(buf), "Snacks +%u - now %u/9\nEnergy +%u - Mood +%u", ui.state.receipt.snacks,
                      ui.state.snacks, ui.state.receipt.energy, ui.state.receipt.mood);
             text(buf, 14, 175, 212, UI_INK);
-            text(bobo_count(&ui.state) == 12 ? "12/12 · 伙伴的好搭档" : "想象小旅行 · 一起留作回忆", 14, 223, 212, UI_MUTED);
-            action(ui.state.receipt.card_id < 12 ? "看看这张观察卡" : "回到小屋"); break;
+            text(bobo_count(&ui.state) == 12 ? "12/12 - best buddy pair" : "Imaginary trip - a shared memory", 14, 223, 212, UI_MUTED);
+            action(ui.state.receipt.card_id < 12 ? "Look at this card" : "Back to the house"); break;
         case PAGE_GROWTH:
-            snprintf(buf, sizeof(buf), "%s长大啦", pet_name()); header(buf); room_scene(); sprite(pet_pose(POSE_HAPPY, true), 60, home_pose_y());
+            snprintf(buf, sizeof(buf), "%s grew up", pet_name()); header(buf); room_scene(); sprite(pet_pose(POSE_HAPPY, true), 60, home_pose_y());
             snprintf(buf, sizeof(buf), "Lv.%u · %s", (unsigned)bobo_growth_stage(&ui.state) + 1, bobo_growth_name(&ui.state));
             { lv_obj_t *name = text(buf, 14, 198, 212, UI_INK);
               lv_obj_set_style_text_align(name, LV_TEXT_ALIGN_CENTER, 0); }
-            { lv_obj_t *line = pet_text(ui.screen, "一起走过的旅行，让我长大", 14, 220, 212, &ui_font_caption, UI_MUTED);
+            { lv_obj_t *line = pet_text(ui.screen, "Our trips made me grow", 14, 220, 212, &ui_font_caption, UI_MUTED);
               lv_obj_set_style_text_align(line, LV_TEXT_ALIGN_CENTER, 0); }
-            action("看看这次收获"); break;
+            action("See this haul"); break;
         case PAGE_BOOKS:
-            snprintf(buf, sizeof(buf), "%s的观察册", pet_name());
-            header(bobo_count(&ui.state) == 12 ? "观察册已收集完成" : buf);
+            snprintf(buf, sizeof(buf), "%s's album", pet_name());
+            header(bobo_count(&ui.state) == 12 ? "Album complete" : buf);
             for (unsigned i = 0; i < 3; ++i) {
-                snprintf(buf, sizeof(buf), "%u/4 张观察卡", bobo_destination_count(&ui.state, i));
+                snprintf(buf, sizeof(buf), "%u/4 cards", bobo_destination_count(&ui.state, i));
                 illustrated_row(bobo_destinations[i], buf, ui.page == PAGE_BOOKS ? &pet_icon_album : &pet_icon_map, i, 72 + (int)i * 58);
             } break;
         case PAGE_CARDS:
             header(bobo_destinations[ui.book]);
             for (unsigned i = 0; i < 4; ++i) {
                 unsigned card = ui.book * 4 + i;
-                snprintf(buf, sizeof(buf), "%s  %s", owns(card) ? "已得" : ui.state.target_card == card ? "目标" : "未得", card_name(card));
+                snprintf(buf, sizeof(buf), "%s  %s", owns(card) ? "Got" : ui.state.target_card == card ? "Target" : "Missing", card_name(card));
                 row(buf, NULL, i, 72 + (int)i * 42, 36);
             } break;
         case PAGE_CARD:
             header(card_name(ui.card));
             panel(ui.screen, 14, 63, 212, 178, false);
             shape(ui.screen, 26, 108, 188, 1, PET_LINE, 0);
-            pet_text(ui.screen, "博博的想象观察卡", 26, 218, 188, &ui_font_caption, UI_MUTED);
-            snprintf(buf, sizeof(buf), "来自%s · 想象旅行", bobo_destinations[ui.card / 4]);
+            pet_text(ui.screen, "Bobo's imaginary cards", 26, 218, 188, &ui_font_caption, UI_MUTED);
+            snprintf(buf, sizeof(buf), "From %s - imaginary trip", bobo_destinations[ui.card / 4]);
             pet_text(ui.screen, buf, 26, 79, 188, &ui_font_caption, UI_MUTED);
             if (owns(ui.card)) {
-                text(ui.card_side ? "博博的回忆 2/2" : "观察发现 1/2", 26, 121, 188, UI_ACCENT);
+                text(ui.card_side ? "Bobo's memories 2/2" : "Discovery 1/2", 26, 121, 188, UI_ACCENT);
                 card_paragraph(ui.card_side ? bobo_cards[ui.card].memory : bobo_cards[ui.card].observation);
-                action("下一页");
+                action("Next");
             } else {
-                text("还没发现这张观察卡", 26, 120, 188, UI_INK);
-                pet_text(ui.screen, "设为目标，去对应小馆寻找。\n目标优先于工具偏好。", 26, 153, 188, &ui_font_caption, UI_MUTED);
+                text("Card not found yet", 26, 120, 188, UI_INK);
+                pet_text(ui.screen, "Set as target, seek in its gallery.\nTarget beats tool choice.", 26, 153, 188, &ui_font_caption, UI_MUTED);
                 if (!bobo_destination_unlocked(&ui.state, ui.card / 4)) {
-                    snprintf(buf, sizeof(buf), "需先收集 %u 张解锁小馆", ui.card / 4 == 1 ? 1 : 3);
+                    snprintf(buf, sizeof(buf), "Collect %u to unlock gallery", ui.card / 4 == 1 ? 1 : 3);
                     pet_text(ui.screen, buf, 26, 196, 188, &ui_font_caption, UI_WARNING);
                 }
-                action(ui.state.target_card == ui.card ? "取消目标" : "设为当前目标");
+                action(ui.state.target_card == ui.card ? "Clear target" : "Set as target");
             } break;
         case PAGE_NOTICE:
             header(ui.notice_title);
             if (ui.notice_pose) { sprite(ui.notice_pose, 80, 62); text(ui.notice_body, 14, 153, 212, UI_INK); }
             else text(ui.notice_body, 14, 83, 212, UI_INK);
-            action(ui.save_blocked ? "重试存档" : "知道了"); break;
+            action(ui.save_blocked ? "Retry save" : "Got it"); break;
     }
-    if (list_page()) row("返回", NULL, choice_count() - 1, 250, 35);
+    if (list_page()) row("Back", NULL, choice_count() - 1, 250, 35);
     if (ui.page != PAGE_HOME) {
         lv_obj_t *hint = pet_text(ui.screen, ui.pending ?
-            (ui.pending_command == UI_BOBO_WISH_START || ui.pending_command == UI_BOBO_WISH_CANCEL ? "礼盒准备中，请稍候" : "正在保存，请稍候") : ui.page == PAGE_FRIENDS ? "只计开机 · 关机休眠暂停" : "上下选择 · 确定", 12, 296, 216,
+            (ui.pending_command == UI_BOBO_WISH_START || ui.pending_command == UI_BOBO_WISH_CANCEL ? "Gift box getting ready..." : "Saving, please wait") : ui.page == PAGE_FRIENDS ? "Counts awake only - paused in sleep" : "Up/Down select - OK", 12, 296, 216,
                                  &ui_font_caption, UI_MUTED);
         lv_obj_set_style_text_align(hint, LV_TEXT_ALIGN_CENTER, 0);
     }
@@ -812,10 +812,10 @@ void ui_bobo_open(const bobo_state_t *state, bobo_load_result_t load_status,
     ui.save_blocked = load_status == BOBO_SAVE_UNAVAILABLE;
     (void)clock_trusted;
     char message[384] = "";
-    if (ui.save_blocked) snprintf(message, sizeof(message), "存档暂不可用。\n请重试后再操作。\n");
-    else if (load_status == BOBO_SAVE_RECOVERED) snprintf(message, sizeof(message), "已恢复上一次有效进度。\n");
-    else if (load_status == BOBO_SAVE_RESET) snprintf(message, sizeof(message), "伙伴存档未能恢复。\n已准备新的小旅行。\n");
-    if (message[0]) notice("和伙伴一起出发", message, PAGE_HOME, NULL);
+    if (ui.save_blocked) snprintf(message, sizeof(message), "Save unavailable.\nRetry before acting.\n");
+    else if (load_status == BOBO_SAVE_RECOVERED) snprintf(message, sizeof(message), "Restored last valid progress.\n");
+    else if (load_status == BOBO_SAVE_RESET) snprintf(message, sizeof(message), "Buddy save couldn't restore.\nNew trip ready.\n");
+    if (message[0]) notice("Set off with your buddy", message, PAGE_HOME, NULL);
     else go(PAGE_HOME, 0);
 }
 void ui_bobo_close(void) {
@@ -950,7 +950,7 @@ void ui_bobo_update(const bobo_state_t *state, bobo_result_t result,
     if (!acknowledgement) {
         if (!save_ok && !ui.save_blocked && !ui.pending) {
             ui.save_blocked = true;
-            notice("这次还没保存好", "进度还没确认好。\n请重试读取存档。", ui.page, NULL);
+            notice("Not saved yet", "Progress unconfirmed.\nRetry loading the save.", ui.page, NULL);
             return;
         }
         if (!changed) return;
@@ -967,11 +967,11 @@ void ui_bobo_update(const bobo_state_t *state, bobo_result_t result,
     if (!save_ok) {
         ui.save_blocked = true;
         page_t return_page = ui.pending_command == UI_BOBO_RETRY_SAVE ? ui.notice_return : ui.command_page;
-        notice("这次还没保存好", "进度还没确认好。\n请重试读取存档。", return_page, NULL);
+        notice("Not saved yet", "Progress unconfirmed.\nRetry loading the save.", return_page, NULL);
         return;
     }
     if (result != BOBO_OK) {
-        notice("伙伴的小提示", result_text(result),
+        notice("Buddy tip", result_text(result),
                ui.command_page == PAGE_NOTICE ? ui.notice_return : ui.command_page, NULL); return;
     }
     ui.save_blocked = false;
@@ -996,27 +996,27 @@ void ui_bobo_update(const bobo_state_t *state, bobo_result_t result,
                                  state->phase == BOBO_READY ? PAGE_READY : PAGE_HOME;
             if (state->health != BOBO_DEAD && !state->pending_reveal && state->phase == BOBO_HOME && state->receipt.sequence != ui.before.receipt.sequence)
                 return_page = bobo_growth_stage(state) > bobo_growth_stage(&ui.before) ? PAGE_GROWTH : PAGE_RECEIPT;
-            notice("存档可以用了", "已恢复当前进度。\n接着陪伙伴玩吧。", return_page, NULL); break;
+            notice("Save is ready", "Progress restored.\nKeep playing with your buddy.", return_page, NULL); break;
         }
         case UI_BOBO_START: go(PAGE_TRIP, 0); break;
-        case UI_BOBO_CANCEL: notice("伙伴回来啦", "本次没有领取奖励。\n歇一会儿，再一起出发。", PAGE_HOME, pet_pose(POSE_WAVE, false)); break;
+        case UI_BOBO_CANCEL: notice("Buddy is back", "No reward claimed.\nRest, then set off again.", PAGE_HOME, pet_pose(POSE_WAVE, false)); break;
         case UI_BOBO_CLAIM:
             go(bobo_growth_stage(state) > bobo_growth_stage(&ui.before) ? PAGE_GROWTH : PAGE_RECEIPT, 0); break;
         case UI_BOBO_EQUIP:
             if (ui.command_page == PAGE_TOOLS) go(PAGE_PREVIEW, 0);
-            else notice("行囊准备好了", "工具已带上，下次旅行生效。\n收藏目标会优先选择。", PAGE_ITEM, pet_pose(POSE_WAVE, false));
+            else notice("Bag is ready", "Tool packed for next trip.\nTarget is picked first.", PAGE_ITEM, pet_pose(POSE_WAVE, false));
             break;
         case UI_BOBO_TARGET:
-            notice(ui.state.target_card == BOBO_NO_CARD ? "目标已取消" : "记住这个发现啦",
-                   ui.state.target_card == BOBO_NO_CARD ? "下次按工具偏好找新卡。" : "去对应小馆时优先寻找。\n工具偏好不会覆盖目标。", PAGE_CARD, NULL); break;
+            notice(ui.state.target_card == BOBO_NO_CARD ? "Target cleared" : "Noted this find",
+                   ui.state.target_card == BOBO_NO_CARD ? "Next: find cards by tool choice." : "Seek first in its gallery.\nTool choice won't override target.", PAGE_CARD, NULL); break;
         case UI_BOBO_CARE: {
             char message[192];
-            snprintf(message, sizeof(message), "精神 +%u · 心情 +%u\n整洁 +%u%s",
+            snprintf(message, sizeof(message), "Energy +%u - Mood +%u\nTidiness +%u%s",
                      state->energy >= ui.before.energy ? state->energy - ui.before.energy : 0,
                      state->mood >= ui.before.mood ? state->mood - ui.before.mood : 0,
                      state->tidy >= ui.before.tidy ? state->tidy - ui.before.tidy : 0,
-                     ui.pending_argument == BOBO_SNACK ? " · 点心 -1" : "");
-            notice("伙伴舒服多啦", message, ui.command_page,
+                     ui.pending_argument == BOBO_SNACK ? " - Snack -1" : "");
+            notice("Buddy feels much better", message, ui.command_page,
                    ui.pending_argument == BOBO_SNACK || ui.pending_argument == BOBO_WATER ? pet_pose(POSE_IDLE, false) : pet_pose(POSE_HAPPY, false)); break;
         }
     }
@@ -1029,7 +1029,7 @@ void ui_bobo_wish_update(const pet_wish_view_t *view, bool save_ok) {
         ui.wish_running = false;
         if (!save_ok) {
             ui.save_blocked = true;
-            notice("礼物还没保存好", "这次相遇还没有确认。\n请先重试读取存档。", PAGE_HOME, NULL);
+            notice("Gift not saved yet", "This meeting isn't confirmed.\nRetry loading the save.", PAGE_HOME, NULL);
         } else if (ui.state.pending_reveal) {
             go(PAGE_GIFT, 0);
         } else {
@@ -1051,8 +1051,8 @@ void ui_bobo_wish_update(const pet_wish_view_t *view, bool save_ok) {
             else lv_obj_add_flag(ui.wish_ribbon, LV_OBJ_FLAG_HIDDEN);
         }
         label_change(ui.wish_caption,
-            view->phase == PET_WISH_CALIBRATING ? "正在听周围的声音" : "慢慢说，丝带会轻轻松开");
+            view->phase == PET_WISH_CALIBRATING ? "Listening around" : "Speak slowly, the ribbon loosens");
         label_change(ui.wish_prompt,
-            view->phase == PET_WISH_CALIBRATING ? "先安静片刻" : "现在说出你的愿望");
+            view->phase == PET_WISH_CALIBRATING ? "Stay quiet a moment" : "Now say your wish");
     }
 }

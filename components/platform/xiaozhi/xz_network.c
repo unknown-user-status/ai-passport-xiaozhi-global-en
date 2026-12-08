@@ -323,7 +323,7 @@ static esp_err_t portal_networks(httpd_req_t *r) {
 }
 static esp_err_t portal_post(httpd_req_t *r) {
   if (r->content_len <= 0 || r->content_len > 512)
-    return httpd_resp_send_err(r, HTTPD_400_BAD_REQUEST, "输入过长");
+    return httpd_resp_send_err(r, HTTPD_400_BAD_REQUEST, "Input too long");
   if (!xz_portal_accept_input()) return portal_unavailable(r,"sleeping");
   char body[513];
   int n = 0;
@@ -614,7 +614,7 @@ static bool try_saved(const xz_wifi_profile_t *p, atomic_bool *cancel,
 }
 static bool auto_wifi(xz_wifi_profiles_t *profiles, atomic_bool *cancel,
                        xz_status_fn status, wifi_config_t *connected) {
-  status(XZ_WIFI, "正在连接已保存的 Wi-Fi");
+  status(XZ_WIFI, "Connecting to saved Wi-Fi");
   /* The last successful profile is authoritative; a phone-style scan can miss
    * hidden/temporarily absent beacons and must never gate reconnect. */
   if (profiles->count && !atomic_load(cancel) &&
@@ -731,7 +731,7 @@ bool xz_wifi_open(bool setup, atomic_bool *cancel, xz_status_fn status,
       return true;
     }
     wifi_quiesce(cancel, wifi_now_ms() + XZ_WIFI_DISCONNECT_MS);
-    status(XZ_SETUP, "网络信息保存失败，请重新配网");
+    status(XZ_SETUP, "Failed to save network, reconfigure Wi-Fi");
   }
   if (!hotspot || atomic_load(cancel)) {
     memset(&profiles, 0, sizeof profiles); return false;
@@ -761,7 +761,7 @@ bool xz_wifi_open(bool setup, atomic_bool *cancel, xz_status_fn status,
     portal_scan = calloc(1, sizeof *portal_scan);
     if (!portal_scan) return false;
     if (!portal_dns_start()) {
-      status(XZ_ERROR, "配网页面未启动，请重试");
+      status(XZ_ERROR, "Setup page didn't start, retry");
       return false;
     }
     httpd_config_t hc = HTTPD_DEFAULT_CONFIG();
@@ -797,7 +797,7 @@ bool xz_wifi_open(bool setup, atomic_bool *cancel, xz_status_fn status,
   bool show_portal = setup || !profiles.count;
   bool manual_submission = false;
   status(show_portal ? XZ_SETUP : XZ_RECONNECT_WIFI,
-         show_portal ? "" : "正在尝试已保存的网络");
+         show_portal ? "" : "Trying saved networks");
   int64_t attempt_deadline = 0, success_until = 0;
   int64_t retry_at = wifi_now_ms() + 5000;
   unsigned next_saved = 0;
@@ -818,7 +818,7 @@ bool xz_wifi_open(bool setup, atomic_bool *cancel, xz_status_fn status,
         show_portal != phone_connected) {
       show_portal = phone_connected;
       status(show_portal ? XZ_SETUP : XZ_RECONNECT_WIFI,
-             show_portal ? "" : "正在尝试已保存的网络");
+             show_portal ? "" : "Trying saved networks");
       if (!show_portal) retry_at = wifi_now_ms() + 5000;
     }
     if (!trying && !success_until && atomic_load(&credentials_ready) &&
@@ -832,7 +832,7 @@ bool xz_wifi_open(bool setup, atomic_bool *cancel, xz_status_fn status,
       trying = true;
       attempt_deadline = wifi_now_ms() + XZ_WIFI_AUTO_BUDGET_MS;
       if (!connect_wifi(&config, cancel, attempt_deadline)) atomic_store(&connect_failed, true);
-      status(XZ_WIFI, "正在连接 Wi-Fi");
+      status(XZ_WIFI, "Connecting to Wi-Fi");
     } else if (!trying && !success_until && !setup && profiles.count &&
                !manual_submission && !phone_connected && !atomic_load(&credentials_ready) &&
                wifi_now_ms() >= retry_at) {
@@ -849,12 +849,12 @@ bool xz_wifi_open(bool setup, atomic_bool *cancel, xz_status_fn status,
       if (saved) {
         portal_outcome_set(PORTAL_CONNECTED, PORTAL_NONE);
         success_until = wifi_now_ms() + (automatic_attempt ? 0 : 4000);
-        status(XZ_WIFI, "Wi-Fi 已连接并保存");
+        status(XZ_WIFI, "Wi-Fi connected and saved");
       } else {
         /* Keep AP and the old profile list available for another submission. */
         wifi_quiesce(cancel, wifi_now_ms() + XZ_WIFI_DISCONNECT_MS);
         portal_outcome_set(PORTAL_FAILED, PORTAL_SAVE_FAILED);
-        status(XZ_SETUP, "网络信息保存失败，请重试");
+        status(XZ_SETUP, "Failed to save network, retry");
       }
       automatic_attempt = false;
     }
@@ -865,7 +865,7 @@ bool xz_wifi_open(bool setup, atomic_bool *cancel, xz_status_fn status,
       memset(&config, 0, sizeof config);
       if (!automatic_attempt) {
         portal_outcome_set(PORTAL_FAILED, error);
-        status(XZ_SETUP, "连接失败，请检查网络和密码后重试");
+        status(XZ_SETUP, "Connection failed, check network and password, retry");
       }
       automatic_attempt = false;
     }
@@ -874,7 +874,7 @@ bool xz_wifi_open(bool setup, atomic_bool *cancel, xz_status_fn status,
       portal_error_t error = wifi_failure();
       wifi_quiesce(cancel, wifi_now_ms() + XZ_WIFI_DISCONNECT_MS);
       portal_outcome_set(PORTAL_FAILED, error);
-      status(XZ_SETUP, "Wi-Fi 已断开，请重试");
+      status(XZ_SETUP, "Wi-Fi disconnected, retry");
     }
     if (success_until && wifi_now_ms() >= success_until) {
       /* The phone gets several polls before AP/DNS/HTTP are freed for cloud TLS. */
@@ -1017,7 +1017,7 @@ static cJSON *cloud_request(const char *payload) {
   esp_http_client_set_header(h, "Device-Id", mac);
   esp_http_client_set_header(h, "Client-Id", uuid);
   esp_http_client_set_header(h, "Content-Type", "application/json");
-  esp_http_client_set_header(h, "Accept-Language", "zh-CN");
+  esp_http_client_set_header(h, "Accept-Language", "en-US");
   esp_http_client_set_header(h, "User-Agent", "ai-passport/" XZ_CONSOLE_VERSION);
   esp_http_client_set_post_field(h, payload, strlen(payload));
   bool loan = xz_codec_memory_loan_begin();
@@ -1058,12 +1058,12 @@ static cJSON *cloud_request(const char *payload) {
 }
 static const char *cloud_failure_text(void) {
   switch(cloud_failure) {
-  case CLOUD_MEMORY:return "连接内存不足\n请返回玩法后重试";
-  case CLOUD_IDENTITY:return "设备信息未就绪\n请重试";
-  case CLOUD_TLS:return "小智安全连接失败\nWi-Fi 已保存，请重试";
-  case CLOUD_HTTP:return "Wi-Fi 配置已保存\n小智服务暂不可用，请重试";
-  case CLOUD_RESPONSE:return "小智返回信息暂不可用\n请重试";
-  default:return "Wi-Fi 配置已保存\n无法连接小智，请重试";
+  case CLOUD_MEMORY:return "Connection out of memory\nGo back to plays and retry";
+  case CLOUD_IDENTITY:return "Device info not ready\nPlease retry";
+  case CLOUD_TLS:return "Xiaozhi secure link failed\nWi-Fi saved, retry";
+  case CLOUD_HTTP:return "Wi-Fi saved\nXiaozhi service unavailable, retry";
+  case CLOUD_RESPONSE:return "Xiaozhi response unavailable\nPlease retry";
+  default:return "Wi-Fi saved\nCan't reach Xiaozhi, retry";
   }
 }
 static bool wait_cloud_clock(atomic_bool *cancel, unsigned polls) {
@@ -1084,7 +1084,7 @@ static bool wait_cloud_clock(atomic_bool *cancel, unsigned polls) {
 }
 bool xz_cloud_time_ready(atomic_bool *cancel, xz_status_fn status) {
   bool ready = wait_cloud_clock(cancel, 150);
-  if (!ready && !atomic_load(cancel)) status(XZ_ERROR, "时间未校准\nWi-Fi 已保存，请重试");
+  if (!ready && !atomic_load(cancel)) status(XZ_ERROR, "Clock not set\nWi-Fi saved, retry");
   return ready;
 }
 bool xz_update_time_ready(atomic_bool *cancel) {
@@ -1094,7 +1094,7 @@ static cJSON *request_device_report(void) {
   char mac[18], uuid[37], payload[640];
   xz_identity(mac, uuid);
   int size = snprintf(payload, sizeof payload,
-           "{\"version\":2,\"language\":\"zh-CN\",\"flash_size\":8388608,"
+           "{\"version\":2,\"language\":\"en-US\",\"flash_size\":8388608,"
            "\"psram_size\":0,\"mac_address\":\"%s\",\"uuid\":\"%s\",\"chip_"
            "model_name\":\"esp32c3\",\"application\":{\"name\":\"ai-passport\","
            "\"version\":\"%s\",\"idf_version\":\"%s\"},\"board\":{\"type\":"
@@ -1128,7 +1128,7 @@ cJSON *xz_cloud_refresh_version(cJSON *cached, const atomic_bool *cancel) {
 
 cJSON *xz_cloud_config(atomic_bool *cancel, xz_status_fn status,
                        char code[24]) {
-  status(XZ_CLOUD, "正在连接小智");
+  status(XZ_CLOUD, "Connecting to Xiaozhi");
   ESP_LOGI("xiaozhi", "cloud_config_request=1 version=%s", XZ_CONSOLE_VERSION);
   if (!xz_cloud_time_ready(cancel,status)) return NULL;
   // Wall-clock window, independent of HTTP speed: older users have time to
@@ -1140,7 +1140,7 @@ cJSON *xz_cloud_config(atomic_bool *cancel, xz_status_fn status,
     for(unsigned retry=0;retry<3&&!atomic_load(cancel);retry++) {
       root=request_device_report();
       if(root || !cloud_retryable || retry==2)break;
-      if(!have_code)status(XZ_CLOUD,"小智连接较慢\n正在重试，请稍候");
+      if(!have_code)status(XZ_CLOUD,"Xiaozhi is slow\nRetrying, please wait");
       for(unsigned wait=0;wait<20&&!atomic_load(cancel);wait++)vTaskDelay(pdMS_TO_TICKS(100));
     }
     if(atomic_load(cancel)){cJSON_Delete(root);return NULL;}
@@ -1150,7 +1150,7 @@ cJSON *xz_cloud_config(atomic_bool *cancel, xz_status_fn status,
       // making them re-enter Wi-Fi. Permanent errors and memory failures still
       // return their precise, actionable error to the caller.
       if (have_code && cloud_retryable && cloud_failure != CLOUD_MEMORY) {
-        status(XZ_BIND, "网络暂时波动\nWi-Fi 已保存，正在重试");
+        status(XZ_BIND, "Network is unstable\nWi-Fi saved, retrying");
         for (unsigned wait=0; wait<50 && !atomic_load(cancel) &&
              (uint64_t)esp_timer_get_time()/1000<deadline; ++wait)
           vTaskDelay(pdMS_TO_TICKS(100));
@@ -1163,12 +1163,12 @@ cJSON *xz_cloud_config(atomic_bool *cancel, xz_status_fn status,
           *v = cJSON_GetObjectItem(activation, "code");
     if (cJSON_IsString(v) && v->valuestring[0]) {
       if(strlen(v->valuestring)!=6 || strspn(v->valuestring,"0123456789")!=6) {
-        cJSON_Delete(root);status(XZ_ERROR,"绑定信息暂不可用\n请重新获取");return NULL;
+        cJSON_Delete(root);status(XZ_ERROR,"Binding info unavailable\nPlease refresh");return NULL;
       }
       if(!have_code || strcmp(code,v->valuestring)) {
         (void)xz_cloud_cache_clear();
         xz_text_copy(code, 24, v->valuestring);
-        status(XZ_BIND,"请前往 xiaozhi.me 登录并绑定设备\n绑定时需要输入下方数字");
+        status(XZ_BIND,"Go to xiaozhi.me, log in and bind the device\nEnter the number below when binding");
       }
       have_code=true;
       cJSON_Delete(root);
@@ -1182,10 +1182,10 @@ cJSON *xz_cloud_config(atomic_bool *cancel, xz_status_fn status,
       return root;
     }
     cJSON_Delete(root);
-    status(XZ_ERROR, "小智返回信息不完整\n请重试");
+    status(XZ_ERROR, "Xiaozhi response incomplete\nPlease retry");
     return NULL;
   }
   if(!atomic_load(cancel))status(XZ_ERROR,have_code?
-      "绑定等待已超时\n请点重新获取再绑定设备":"小智连接等待超时\n请重试");
+      "Binding timed out\nTap refresh, then bind again":"Xiaozhi connection timed out\nPlease retry");
   return NULL;
 }

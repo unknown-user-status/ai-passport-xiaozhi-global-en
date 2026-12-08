@@ -115,7 +115,7 @@ static city_result_t lookup(const char *name, const char *region, xz_city_t *out
            "https://geocoding-api.open-meteo.com/v1/search?name=%s&count=5&language=zh", encoded);
   cJSON *json = xz_read_json(url, 6144);
   if (!json) {
-    snprintf(reply, cap, "城市查询暂不可用，请稍后再试。");
+    snprintf(reply, cap, "City lookup unavailable, try again later.");
     return CITY_UNAVAILABLE;
   }
   const cJSON *hits = cJSON_GetObjectItemCaseSensitive(json, "results"), *item;
@@ -146,11 +146,11 @@ static city_result_t lookup(const char *name, const char *region, xz_city_t *out
   }
   bool ok = first != NULL;
   if (!first)
-    snprintf(reply, cap, "没找到这个城市，请提供城市和省份或国家。");
+    snprintf(reply, cap, "City not found. Give the city and its state or country.");
   else if (second && top < 5 * (runner + 1) &&
            (strcmp(xz_arg_text(first, "admin1"), xz_arg_text(second, "admin1")) ||
             strcmp(xz_arg_text(first, "country_code"), xz_arg_text(second, "country_code")))) {
-    snprintf(reply, cap, "请确认城市所在的省份或国家，例如%s（%s）或%s（%s）。",
+    snprintf(reply, cap, "Confirm the city's state or country, e.g. %s (%s) or %s (%s).",
              xz_arg_text(first, "admin1"), xz_arg_text(first, "country"),
              xz_arg_text(second, "admin1"), xz_arg_text(second, "country"));
     ok = false;
@@ -172,26 +172,26 @@ static bool at_day(const cJSON *daily, const char *key, int day, double *out) {
 }
 static const char *sky(int code) {
   if (code == 0)
-    return "晴";
+    return "Clear";
   if (code == 1)
-    return "大致晴朗";
+    return "Mostly clear";
   if (code == 2)
-    return "多云";
+    return "Cloudy";
   if (code == 3)
-    return "阴";
+    return "Overcast";
   if (code == 45 || code == 48)
-    return "雾";
+    return "Fog";
   if (code >= 51 && code <= 57)
-    return "毛毛雨";
+    return "Drizzle";
   if (code >= 61 && code <= 67)
-    return "有雨";
+    return "Rain";
   if ((code >= 71 && code <= 77) || code == 85 || code == 86)
-    return "有雪";
+    return "Snow";
   if (code >= 80 && code <= 82)
-    return "阵雨";
+    return "Showers";
   if (code == 95 || code == 96 || code == 99)
-    return "雷暴";
-  return "天气状况未知";
+    return "Thunderstorm";
+  return "Weather unknown";
 }
 static struct {
   xz_city_t city;
@@ -205,11 +205,11 @@ bool xz_weather_query(const cJSON *args, char *reply, size_t cap) {
   bool saved = xz_home_load(&home);
   bool remember = cJSON_IsTrue(cJSON_GetObjectItemCaseSensitive(args, "remember"));
   if (!*name && !saved) {
-    snprintf(reply, cap, "请先问用户所在的城市，得到城市名后再查天气。");
+    snprintf(reply, cap, "Ask the user's city first, then look up the weather.");
     return true;
   }
   if (strlen(name) >= sizeof city.name || strlen(region) >= sizeof city.region) {
-    snprintf(reply, cap, "请提供较短的城市名和省份。");
+    snprintf(reply, cap, "Give a short city name and state.");
     return false;
   }
   if (!*name || (saved && !strcmp(home.name, name) && (!*region || !strcmp(home.region, region))))
@@ -224,7 +224,7 @@ bool xz_weather_query(const cJSON *args, char *reply, size_t cap) {
   uint64_t now = xz_online_seconds();
   bool cached = cache.time && now >= cache.time && cache.city.lat_e5 == city.lat_e5 &&
                 cache.city.lon_e5 == city.lon_e5;
-  const char *note = store_failed ? " 常用城市未能保存。" : "";
+  const char *note = store_failed ? " Couldn't save the frequent city." : "";
   if (cached && now - cache.time < 600) {
     snprintf(reply, cap, "%s%s", cache.text, note);
     return true;
@@ -252,15 +252,15 @@ bool xz_weather_query(const cJSON *args, char *reply, size_t cap) {
     cache.city = city;
     cache.time = now;
     snprintf(cache.text, sizeof cache.text,
-             "%s（%s）当地时间%.16s，%s，%.0f℃。今天 %.0f～%.0f℃，降水概率 %.0f%%；明天 "
-             "%.0f～%.0f℃，降水概率 %.0f%%。来源 Open-Meteo。",
+             "%s (%s) local time %.16s, %s, %.0f°C. Today %.0f-%.0f°C, precip %.0f%%; tomorrow "
+             "%.0f-%.0f°C, precip %.0f%%. Source: Open-Meteo.",
              city.name, city.region, xz_arg_text(current, "time"), sky((int)code), temp, low[0],
              high[0], rain[0], low[1], high[1], rain[1]);
     snprintf(reply, cap, "%s%s", cache.text, note);
   } else if (cached && now - cache.time <= 3600)
-    snprintf(reply, cap, "更新失败，上次查到的是：%s%s", cache.text, note);
+    snprintf(reply, cap, "Update failed. Last result: %s%s", cache.text, note);
   else
-    snprintf(reply, cap, "%s的天气暂时查不到，请稍后再试。%s", city.name, note);
+    snprintf(reply, cap, "Weather for %s is unavailable, try again later.%s", city.name, note);
   cJSON_Delete(json);
   return ok || (cached && now - cache.time <= 3600);
 }

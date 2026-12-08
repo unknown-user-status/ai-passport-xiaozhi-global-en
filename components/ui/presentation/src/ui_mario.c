@@ -1,6 +1,6 @@
 // components/ui/presentation/src/ui_mario.c —— 监听广播时显示的界面(炫酷 Hello World 文字)
 // 收到匹配广播时进入本屏,文字跳动一下;5s 无广播自动退回。API 名沿用 ui_mario_*(保持
-// 上层调用不变),内部已从"马里奥位图"改为纯文字,不再占用位图 flash。
+// 上层调用不变),内部已从"Mario bitmap"改为纯文字,不再占用位图 flash。
 #include "presentation/ui_mario.h"
 #include "lvgl.h"
 #include "ui_bcast_pixels.h"          // ui_bcast_pixels:A8 像素点画 "HELLO WORLD"(生成器见 tools/gen_pixel_text.py)

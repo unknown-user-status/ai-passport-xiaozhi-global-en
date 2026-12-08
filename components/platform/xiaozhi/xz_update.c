@@ -85,7 +85,7 @@ void xz_check_update_idle(atomic_bool *cancel) {
 typedef struct { xz_status_fn show; } recovery_view_t;
 static void show_recovery_progress(unsigned percent, void *user) {
     char text[64];
-    snprintf(text, sizeof text, "正在准备更新程序 %u%%", percent);
+    snprintf(text, sizeof text, "Preparing updater %u%%", percent);
     ((recovery_view_t *)user)->show(XZ_UPDATING, text);
 }
 
@@ -95,40 +95,40 @@ void xz_check_update(bool *wifi_up, atomic_bool *cancel, xz_status_fn show) {
     if (atomic_load(cancel)) return;
     if (!*wifi_up || !xz_wifi_online()) {
         if (*wifi_up) xz_wifi_close();
-        show(XZ_UPDATING, "正在连接已保存的 Wi-Fi");
+        show(XZ_UPDATING, "Connecting to saved Wi-Fi");
         *wifi_up = xz_wifi_open(false, cancel, show, NULL, NULL);
         if (!*wifi_up) {
             xz_wifi_close(); // Release any partially initialized station before retry or Back.
-            if (!atomic_load(cancel)) show(XZ_UPDATE_RESULT, "未连上已保存的 Wi-Fi\n可在菜单中重新配网");
+            if (!atomic_load(cancel)) show(XZ_UPDATE_RESULT, "Couldn't reach saved Wi-Fi\nReconfigure in the menu");
             return;
         }
     }
     if (atomic_load(cancel)) return;
     xz_wifi_idle_power(false);
-    show(XZ_UPDATING, "正在检查官网小智版本");
+    show(XZ_UPDATING, "Checking the official Xiaozhi version");
     int order;
     if (!xz_update_time_ready(cancel)) {
-        if (!atomic_load(cancel)) show(XZ_UPDATE_RESULT,"时间未校准\n请稍后重试");
+        if (!atomic_load(cancel)) show(XZ_UPDATE_RESULT,"Clock not set\nTry again later");
         return;
     }
     if (!xz_codec_memory_loan_begin()) {
-        if (!atomic_load(cancel)) show(XZ_UPDATE_RESULT, "设备正忙\n请稍后重试");
+        if (!atomic_load(cancel)) show(XZ_UPDATE_RESULT, "Device busy\nTry again later");
         return;
     }
     xz_check_result_t check = read_with_loan(remote, cancel, false);
     if (atomic_load(cancel)) return;
     if (check != XZ_CHECK_OK || !record_version(remote, local, &order)) {
-        const char *msg = "官网版本信息无效";
-        if (!xz_wifi_online()) msg = "Wi-Fi 已断开";
-        else if (check == XZ_CHECK_DNS) msg = "官网域名未能解析";
-        else if (check == XZ_CHECK_CONNECT) msg = "官网连接超时或中断";
-        else if (check == XZ_CHECK_CERT) msg = "官网证书验证失败";
-        else if (check == XZ_CHECK_HTTP) msg = "官网暂未提供固件";
+        const char *msg = "Official version info invalid";
+        if (!xz_wifi_online()) msg = "Wi-Fi disconnected";
+        else if (check == XZ_CHECK_DNS) msg = "Couldn't resolve the update host";
+        else if (check == XZ_CHECK_CONNECT) msg = "Update connection timed out";
+        else if (check == XZ_CHECK_CERT) msg = "Update certificate check failed";
+        else if (check == XZ_CHECK_HTTP) msg = "No firmware available yet";
         show(XZ_UPDATE_RESULT,msg);
         return;
     }
     if (order <= 0) {
-        snprintf(text, sizeof text, "官网暂无更新\n当前 %s", local);
+        snprintf(text, sizeof text, "No update available\nCurrent %s", local);
         show(XZ_UPDATE_RESULT, text);
         return;
     }
@@ -136,13 +136,13 @@ void xz_check_update(bool *wifi_up, atomic_bool *cancel, xz_status_fn show) {
     // could run out midway. The installer would recover, but slowly.
     int battery = atomic_load(&battery_percent);
     if (battery >= 0 && battery < 20) {
-        snprintf(text, sizeof text, "发现 %s\n电量低于 20%%，请先充电", remote);
+        snprintf(text, sizeof text, "Found %s\nBattery below 20%%, charge first", remote);
         show(XZ_UPDATE_RESULT, text);
         return;
     }
     wifi_ap_record_t ap;
     if (esp_wifi_sta_get_ap_info(&ap) == ESP_OK && ap.rssi < -80) {
-        snprintf(text, sizeof text, "发现 %s\nWi-Fi 信号弱，请靠近路由器", remote);
+        snprintf(text, sizeof text, "Found %s\nWeak Wi-Fi, move closer to the router", remote);
         show(XZ_UPDATE_RESULT, text);
         return;
     }
@@ -150,14 +150,14 @@ void xz_check_update(bool *wifi_up, atomic_bool *cancel, xz_status_fn show) {
     // fetch it first. Unsupported bootloaders still need USB.
     if (!ota_recovery_capable() && ota_boot_hook_present() && xz_recovery_needed()) {
         recovery_view_t view = {show};
-        show(XZ_UPDATING, "正在准备更新程序");
+        show(XZ_UPDATING, "Preparing updater");
         bool loaned = xz_codec_memory_loan_begin();
         xz_check_result_t fetched = loaned
             ? xz_recovery_install(cancel, false, show_recovery_progress, &view) : XZ_CHECK_CONNECT;
         if (loaned && !xz_codec_memory_loan_end()) xz_codec_memory_end();
         if (atomic_load(cancel)) return;
         if (fetched != XZ_CHECK_OK) {
-            snprintf(text, sizeof text, "发现 %s\n更新程序下载失败，请重试", remote);
+            snprintf(text, sizeof text, "Found %s\nUpdater download failed, retry", remote);
             show(XZ_UPDATE_RESULT, text);
             return;
         }
@@ -167,11 +167,11 @@ void xz_check_update(bool *wifi_up, atomic_bool *cancel, xz_status_fn show) {
     if (result != ESP_OK) {
         if (atomic_load(cancel)) return;
         snprintf(text, sizeof text, result == ESP_ERR_NOT_SUPPORTED ?
-                 "发现 %s\n请通过 USB 安装配套更新程序" : "发现 %s\n未能启动安装，请重试", remote);
+                 "Found %s\nInstall the updater via USB" : "Found %s\nCouldn't start install, retry", remote);
         show(XZ_UPDATE_RESULT, text);
         return;
     }
-    snprintf(text, sizeof text, "发现 %s\n正在进入安装，请保持开机", remote);
+    snprintf(text, sizeof text, "Found %s\nStarting install, keep powered on", remote);
     show(XZ_INSTALLING_UPDATE, text);
     vTaskDelay(pdMS_TO_TICKS(1200));
     esp_restart();

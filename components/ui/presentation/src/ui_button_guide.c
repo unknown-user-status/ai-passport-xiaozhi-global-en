@@ -17,7 +17,7 @@ static void open_guide(const char *sn, const char *key, bool from_menu) {
                                     &lv_font_montserrat_12, UI_ACCENT);
     lv_obj_set_style_text_letter_space(brand, 2, 0);
     lv_obj_set_style_text_align(brand, LV_TEXT_ALIGN_CENTER, 0);
-    lv_obj_t *title = ui_theme_text(s_scr, from_menu ? "连接小程序" : "扫码开启配置", 14, 29, 212,
+    lv_obj_t *title = ui_theme_text(s_scr, from_menu ? "Connect mini-app" : "Scan to set up", 14, 29, 212,
                                     &ui_font_title, UI_INK);
     lv_obj_set_style_text_align(title, LV_TEXT_ALIGN_CENTER, 0);
 
@@ -40,10 +40,10 @@ static void open_guide(const char *sn, const char *key, bool from_menu) {
     lv_qrcode_set_data(qr, payload);
     lv_obj_set_pos(qr, 22, 65);
 
-    lv_obj_t *connected = ui_theme_text(s_scr, "蓝牙连上自动进入主页", 14, 273, 212,
+    lv_obj_t *connected = ui_theme_text(s_scr, "Bluetooth connects, opens home", 14, 273, 212,
                                         &ui_font_caption, UI_INK);
     lv_obj_set_style_text_align(connected, LV_TEXT_ALIGN_CENTER, 0);
-    lv_obj_t *skip = ui_theme_text(s_scr, from_menu ? "确定 · 返回玩法" : "右侧任意按键 · 跳过", 14, 296, 212,
+    lv_obj_t *skip = ui_theme_text(s_scr, from_menu ? "OK - back to plays" : "Any right key - skip", 14, 296, 212,
                                    &ui_font_caption, UI_MUTED);
     lv_obj_set_style_text_align(skip, LV_TEXT_ALIGN_CENTER, 0);
     lv_screen_load(s_scr);

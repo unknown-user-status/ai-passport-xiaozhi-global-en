@@ -31,7 +31,7 @@ static const esp_partition_t *assets, *cache;
 static esp_partition_mmap_handle_t asset_handle, cache_handle;
 static const uint8_t *mapped_asset;
 static const char *space = "xz_theme";
-static const char *theme_error = "主题下载失败\n检查网络后重试";
+static const char *theme_error = "Theme download failed\nCheck network and retry";
 const char *xz_theme_last_error(void) { return theme_error; }
 static bool set_u8(const char *name, unsigned v) {
   nvs_handle_t h;
@@ -337,7 +337,7 @@ static bool eof_http(void *c) {
   return read_http(c, &extra, 1) == 0 && esp_http_client_is_complete_data_received(t->client);
 }
 bool xz_theme_download(const atomic_bool *stop) {
-  theme_error = "主题下载失败\n检查网络后重试";
+  theme_error = "Theme download failed\nCheck network and retry";
   if (!boot_job || mapped_asset)
     return false;
   boot_job = false;
@@ -372,7 +372,7 @@ bool xz_theme_download(const atomic_bool *stop) {
       int code = esp_http_client_get_status_code(client);
       if (code == 200) {
         if (length > assets->size) {
-          theme_error = "主题包过大\n请控制在920KiB内";
+          theme_error = "Theme pack too large\nKeep it under 920KiB";
           break;
         }
         http_transfer_t ctx = {client, stop};
@@ -389,7 +389,7 @@ bool xz_theme_download(const atomic_bool *stop) {
   if (loan && !xz_codec_memory_loan_end()) ok = false;
   free(url);
   if (ok) {
-    theme_error = "主题加载失败\n图片建议128×128以内";
+    theme_error = "Theme load failed\nKeep images within 128x128";
     size_t n;
     ok = map_pack(&installed, &mapped_asset, &asset_handle, &n);
     if (ok) {

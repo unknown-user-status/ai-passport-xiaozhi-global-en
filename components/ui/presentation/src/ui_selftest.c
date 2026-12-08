@@ -52,7 +52,7 @@ void ui_selftest_open(const char *sn) {
     lv_obj_remove_flag(S.scr, LV_OBJ_FLAG_SCROLLABLE);
 
     lv_obj_t *title = mklabel(S.scr, &ui_font_title, CYAN);
-    lv_label_set_text(title, "产测自检");
+    lv_label_set_text(title, "Factory self-test");
     lv_obj_align(title, LV_ALIGN_TOP_MID, 0, 6);
 
     lv_obj_t *snl = mklabel(S.scr, &lv_font_montserrat_14, GRAY);
@@ -125,11 +125,11 @@ void ui_selftest_battery(int soc) {
         lv_obj_align(S.batt, LV_ALIGN_TOP_RIGHT, -6, 38);
     }
     if (soc < 0) {
-        lv_label_set_text(S.batt, "电量 --");
+        lv_label_set_text(S.batt, "Battery --");
     } else {
         int display_soc = ((soc + 5) / 10) * 10;
         if (display_soc > 100) display_soc = 100;
-        lv_label_set_text_fmt(S.batt, "电量 %d%%", display_soc);
+        lv_label_set_text_fmt(S.batt, "Battery %d%%", display_soc);
     }
     lv_obj_set_style_text_color(S.batt, batt_color(soc), 0);
     lv_obj_move_foreground(S.batt);
@@ -204,7 +204,7 @@ void ui_selftest_result(bool pass) {
 
     // 结果文字沿用原生文楷标题字体。
     lv_obj_t *cn = mklabel(S.result, &ui_font_title, lv_color_white());
-    lv_label_set_text(cn, pass ? "良品" : "不良");
+    lv_label_set_text(cn, pass ? "Pass" : "Fail");
     lv_obj_align(cn, LV_ALIGN_CENTER, 0, 20);
 }
 

@@ -1012,7 +1012,7 @@ static void restore_boot_avatar(void);
 #endif
 #define BRIGHT_PCT 100                    // 产测/无配置时的安全亮度
 
-// 全屏退出时刻(ms)。退出用的"长按确定键"会被 LVGL 导航当成对焦点磁贴(ALBUM)的一次
+// 全屏退出时刻(ms)。退出用的"Hold OK"会被 LVGL 导航当成对焦点磁贴(ALBUM)的一次
 // 点击释放,从而立刻又请求全屏 → 死循环。用它给全屏重入去抖:退出后极短时间内的
 // ALBUM 点击判为误触忽略。跨任务(on_btn_raw 写 / on_dock_action 读)只读写一个 32 位值。
 #define VIEW_REENTER_GUARD_MS 1000u
@@ -1151,7 +1151,7 @@ static void on_game_result(uint32_t total, uint32_t best, uint32_t rounds, void 
 }
 #endif
 
-// dock 某项被"确定"(编码器点击,运行在 LVGL 任务内,无需再加锁)
+// dock 某项被"OK"(编码器点击,运行在 LVGL 任务内,无需再加锁)
 static void on_dock_action(int id, void *user) {
     (void)user;
     if (s_view_nav_restore_pending || atomic_load(&s_factory_command_active)) return;
@@ -2354,9 +2354,9 @@ static bool st_capture_twice(int timeout_ms) {
         if (c0 != last0 || c1 != last1 || c2 != last2) {   // 进度变了才刷屏
             last0 = c0; last1 = c1; last2 = c2;
             char s0[24], s1[24], s2[24], line[96];
-            st_seg(s0, sizeof s0, "上", c0);
-            st_seg(s1, sizeof s1, "下", c1);
-            st_seg(s2, sizeof s2, "确定", c2);
+            st_seg(s0, sizeof s0, "Up", c0);
+            st_seg(s1, sizeof s1, "Down", c1);
+            st_seg(s2, sizeof s2, "OK", c2);
             snprintf(line, sizeof line, "%s  %s  %s", s0, s1, s2);
             if (platform_lvgl_lock(200)) { ui_selftest_prompt(line); platform_lvgl_unlock(); }
         }
@@ -2441,7 +2441,7 @@ static void run_onboard_selftest(void) {
 
     // 按键自检:上/下/确定 各按 2 遍,屏上实时显示每键进度(达标变绿 OK)
     if (platform_lvgl_lock(300)) {
-        ui_selftest_prompt("各按两下: 上 0/2  下 0/2  确定 0/2");
+        ui_selftest_prompt("Press twice each: Up 0/2  Down 0/2  OK 0/2");
         platform_lvgl_unlock();
     }
     bool btn_ok = st_capture_twice(20000);

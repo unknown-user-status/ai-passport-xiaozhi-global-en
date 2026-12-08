@@ -13,16 +13,16 @@ static bool owns(const bobo_state_t *s, unsigned card) {
     return card < BOBO_CARD_COUNT && (s->collected & (1u << card));
 }
 const char *bobo_pet_name(unsigned pet) {
-    static const char *const names[] = {"博博", "向日葵", "仙人掌", "熊猫", "小熊乐乐"};
+    static const char *const names[] = {"Bobo", "Sunflower", "Cactus", "Panda", "Lele the Bear"};
     return pet < BOBO_PET_COUNT ? names[pet] : NULL;
 }
 const char *bobo_pet_stage_name(unsigned pet, bobo_growth_t stage) {
     static const char *const names[BOBO_PET_COUNT][3] = {
-        {"宝宝熊", "少年熊", "大熊"},
-        {"小花芽", "小向日葵", "大向日葵"},
-        {"小嫩芽", "小仙人掌", "大仙人掌"},
-        {"宝宝熊猫", "少年熊猫", "大熊猫"},
-        {"宝宝乐乐", "小熊乐乐", "大熊乐乐"},
+        {"Baby Bear", "Young Bear", "Big Bear"},
+        {"Little Sprout", "Small Sunflower", "Big Sunflower"},
+        {"Tiny Sprout", "Small Cactus", "Big Cactus"},
+        {"Baby Panda", "Young Panda", "Big Panda"},
+        {"Baby Lele", "Lele the Bear", "Big Lele"},
     };
     return pet < BOBO_PET_COUNT && (unsigned)stage <= BOBO_GROWN ? names[pet][stage] : NULL;
 }

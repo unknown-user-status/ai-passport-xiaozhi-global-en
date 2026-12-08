@@ -3,20 +3,20 @@
 const char *xz_display_text(const char *text) {
   if (!text) return "";
   if (strstr(text, "self.stock.") || strstr(text, "stock.get_quote") ||
-      strstr(text, "get_quote")) return "正在查询行情";
+      strstr(text, "get_quote")) return "Checking quotes";
   if (strstr(text, "self.weather.") || strstr(text, "get_forecast") ||
-      strstr(text, "weather.get_forecast")) return "正在查询天气";
+      strstr(text, "weather.get_forecast")) return "Checking weather";
   if (strstr(text, "self.radio.") || strstr(text, "list_stations") ||
-      strstr(text, "play_station")) return "正在查找电台";
+      strstr(text, "play_station")) return "Finding a station";
   // A few providers expose the call's arguments as a separate subtitle.
   const char *p = text;
   while (*p == ' ' || *p == '\n' || *p == '\r' || *p == '\t') p++;
   if (*p == '{' || *p == '[' || !strncmp(p, "```json", 7) ||
       !strncmp(p, "<tool_call", 10)) {
-    if (strstr(p, "\"security\"")) return "正在查询行情";
-    if (strstr(p, "\"city\"") && !strstr(p, "\"station\"")) return "正在查询天气";
-    if (strstr(p, "\"station\"") || strstr(p, "\"query\"")) return "正在查找电台";
-    if (strstr(p, "\"tool_calls\"") || strstr(p, "\"arguments\"")) return "正在查询";
+    if (strstr(p, "\"security\"")) return "Checking quotes";
+    if (strstr(p, "\"city\"") && !strstr(p, "\"station\"")) return "Checking weather";
+    if (strstr(p, "\"station\"") || strstr(p, "\"query\"")) return "Finding a station";
+    if (strstr(p, "\"tool_calls\"") || strstr(p, "\"arguments\"")) return "Checking...";
   }
   return text;
 }
@@ -120,9 +120,12 @@ static size_t matching_prefix(const char *text, const char *const *words, size_t
 }
 #define COUNT_WORDS(a) (sizeof(a) / sizeof((a)[0]))
 static bool closing_clause(const char *text) {
-  static const char *const lead[] = {"谢谢你", "谢谢", "好吧", "好的", "好啦", "好了", "好", "小智", "嗯嗯", "嗯", "那就", "那么", "那", "今天", "咱们", "我们", "就"};
-  static const char *const acts[] = {"先聊到这里", "先聊到这儿", "聊到这里", "聊到这儿", "聊到这", "先到这里", "先到这儿", "到此为止", "先这样", "这样吧", "就这样", "我不想聊了", "不想聊了", "我先不聊了", "我先去忙了", "我该走了", "我得走了", "我先走了", "我先走啦", "我先下了", "先不聊了", "不聊了", "结束对话", "结束聊天", "下次再见", "下次再聊", "下次聊", "下次见", "明天见", "回头再聊", "回头聊", "回头见", "再会", "再见", "拜拜", "掰掰", "byebye", "bye"};
-  static const char *const tail[] = {"小智", "谢谢你", "谢谢", "好啦", "啦", "了", "吧", "哦", "啊", "哈", "喽", "咯"};
+  // Lowercased, space-stripped English (the caller compacts and lowercases the
+  // transcript). lead = optional openers, acts = closing phrases, tail = trailing
+  // fillers the whole remainder must be consumable by.
+  static const char *const lead[] = {"okthen", "okay", "ok", "alright", "allright", "well", "anyway", "anyways", "thanksalot", "thankyou", "thanks", "xiaozhi", "hey", "so"};
+  static const char *const acts[] = {"seeyoutomorrow", "seeyoutonight", "seeyoulater", "seeyousoon", "seeyou", "seeya", "talktoyoulater", "talktoyousoon", "talklater", "catchyoulater", "chatlater", "goodbye", "byebye", "byefornow", "bye", "cya", "ttyl", "laters", "later", "gottago", "igottago", "ihavetogo", "ineedtogo", "imoff", "imdone", "imfinished", "thatwillbeall", "thatsall", "thatsit", "thatsenough", "letsstophere", "letsstop", "letsendhere", "letsendit", "endtheconversation", "endconversation", "endthechat", "endchat", "goodnight", "goodnite", "nightnight", "signingoff"};
+  static const char *const tail[] = {"xiaozhi", "thankyou", "thanks", "then", "now", "please", "buddy", "foryourhelp", "forhelp", "fornow", "tonight", "tomorrow", "soon", "ok"};
   size_t n;
   while ((n = matching_prefix(text, lead, COUNT_WORDS(lead))) != 0) text += n;
   n = matching_prefix(text, acts, COUNT_WORDS(acts));
@@ -139,9 +142,11 @@ static bool closing_clause(const char *text) {
 
 bool xz_is_farewell(const char *text) {
   if (!text) return false;
-  static const char *const spaces[] = {" ", "\t", "\r", "\n", "　", "-"};
+  static const char *const spaces[] = {" ", "\t", "\r", "\n", "　", "-", "'", "’"};
   static const char *const punctuation[] = {"，", "。", "！", "、", "；", "～", "…", ",", ".", "!", ";", "~"};
-  static const char *const mentions[] = {"？", "?", "“", "”", "「", "」", "\"", "怎么", "什么意", "翻译", "为什么", "解释", "读法", "教我", "歌词", "故事", "举例", "比如", "如果", "假如", "听你说", "跟我说", "请你说", "请说", "他说", "她说", "别说", "别跟", "不要", "不想", "不说", "不是", "别结束", "不结束"};
+  // A clause containing any of these is a question/quote/negation ABOUT a
+  // farewell, not an actual farewell, so it must not end the chat.
+  static const char *const mentions[] = {"?", "\"", "translate", "translation", "whatdoes", "whatis", "whatsthe", "why", "explain", "meaning", "define", "definition", "howdoyousay", "howtosay", "howdoi", "teachme", "lyrics", "story", "example", "forexample", "forinstance", "spell", "pronounce", "dontend", "donotend", "dontstop", "dontgo", "isitgoodbye", "doyousay"};
   char compact[256];
   size_t used = 0, clause = 0;
   bool boundary = false;

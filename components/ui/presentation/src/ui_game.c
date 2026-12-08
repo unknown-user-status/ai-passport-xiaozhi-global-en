@@ -51,19 +51,19 @@ static void draw_overlay(void) {
     G.drawn_mode = G.game.mode; G.drawn_selection = G.game.selection;
     if (G.game.mode == DODGE_RUNNING) return;
     G.overlay = ui_theme_panel(G.screen, 14, 69, 212, 214, false);
-    const char *title = G.game.mode == DODGE_PAUSED ? "休息一下" :
-                        G.game.mode == DODGE_OVER ? "下次，再走远一点" : "博博的小小冒险";
+    const char *title = G.game.mode == DODGE_PAUSED ? "Take a break" :
+                        G.game.mode == DODGE_OVER ? "Next time, go a bit further" : "Bobo's little adventure";
     ui_theme_text(G.overlay, title, 12, 12, 186, &ui_font_title, UI_ACCENT);
     char detail[64];
-    if (G.game.mode == DODGE_OVER) snprintf(detail, sizeof(detail), "这次躲过了 %u 个障碍", G.game.score);
+    if (G.game.mode == DODGE_OVER) snprintf(detail, sizeof(detail), "Dodged %u obstacles", G.game.score);
     else snprintf(detail, sizeof(detail), "%s", G.game.mode == DODGE_PAUSED ?
-                  "画面已暂停，慢慢选" : "上 / 下换道，确定暂停");
+                  "Paused, take your time" : "Up/Down lane, OK pause");
     ui_theme_text(G.overlay, detail, 12, 45, 187, &ui_font_body, UI_MUTED);
     unsigned count = G.game.mode == DODGE_PAUSED ? 3 : 2;
     for (unsigned i = 0; i < count; ++i) {
-        const char *label = i == count - 1 ? "返回玩法" :
-            G.game.mode == DODGE_PAUSED ? (i == 0 ? "继续冒险" : "重新开始") :
-            G.game.mode == DODGE_OVER ? "再来一次" : "开始冒险";
+        const char *label = i == count - 1 ? "Back to plays" :
+            G.game.mode == DODGE_PAUSED ? (i == 0 ? "Continue" : "Restart") :
+            G.game.mode == DODGE_OVER ? "Play again" : "Start";
         bool selected = i == G.game.selection;
         lv_obj_t *row = ui_theme_panel(G.overlay, 10, 79 + i * 42, 190, 34, selected);
         ui_theme_text(row, label, 12, 6, 166, &ui_font_body, selected ? UI_ACCENT : UI_INK);
@@ -71,13 +71,13 @@ static void draw_overlay(void) {
 }
 static void render(void) {
     if (G.drawn_score != G.game.score || G.drawn_best != G.game.best) {
-        lv_label_set_text_fmt(G.score, "本局 %u       最好 %u", G.game.score, G.game.best);
+        lv_label_set_text_fmt(G.score, "Score %u      Best %u", G.game.score, G.game.best);
         G.drawn_score = G.game.score;
         G.drawn_best = G.game.best;
     }
     bool running = G.game.mode == DODGE_RUNNING;
     if (G.drawn_running != running) {
-        lv_label_set_text(G.footer, running ? "上下换道   确定暂停 / 返回" : "上下选择   确定执行");
+        lv_label_set_text(G.footer, running ? "Up/Down lane   OK pause/back" : "Up/Down select   OK run");
         G.drawn_running = running;
     }
     unsigned player_frame = (G.game.steps / 5) % 2;
@@ -123,7 +123,7 @@ void ui_game_open(ui_game_exit_cb_t exit, void *user) {
     dodge_init(&G.game, saved_best, G.open_tick ^ 0xa5a5u);
     atomic_store(&pending_move, 0); atomic_store(&pending_ok, false); atomic_store(&pending_back, false);
     G.screen = ui_theme_screen();
-    ui_theme_text(G.screen, "障碍躲避", 14, 12, 212, &ui_font_title, UI_INK);
+    ui_theme_text(G.screen, "Dodge", 14, 12, 212, &ui_font_title, UI_INK);
     G.score = ui_theme_text(G.screen, "", 14, 43, 212, &ui_font_body, UI_MUTED);
     for (unsigned lane = 0; lane < DODGE_LANES; ++lane)
         ui_theme_panel(G.screen, 6, lane_y(lane), 228, 66, false);
